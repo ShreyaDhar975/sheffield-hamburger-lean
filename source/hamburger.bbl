@@ -1,0 +1,321 @@
+\begin{thebibliography}{{Kos}89b}
+
+\bibitem[Ang03]{angelpeeling}
+O.~Angel.
+\newblock Growth and percolation on the uniform infinite planar triangulation.
+\newblock {\em Geom. Funct. Anal.}, 13(5):935--974, 2003.
+
+\bibitem[Azu67]{azuma}
+Kazuoki Azuma.
+\newblock Weighted sums of certain dependent random variables.
+\newblock {\em T\^ohoku Math. J. (2)}, 19:357--367, 1967.
+
+\bibitem[BBM11]{2009arXiv0909.1695B}
+Olivier Bernardi and Mireille Bousquet-M{\'e}lou.
+\newblock Counting colored planar maps: algebraicity results.
+\newblock {\em J. Combin. Theory Ser. B}, 101(5):315--377, 2011.
+
+\bibitem[BE11]{2011JSMTE..01..010B}
+Gaetan {Borot} and Betrand {Eynard}.
+\newblock {Enumeration of maps with self-avoiding loops and the {O(n)} model on
+  random lattices of all topologies}.
+\newblock {\em Journal of Statistical Mechanics: Theory and Experiment},
+  1:10--+, January 2011, 0910.5896.
+
+\bibitem[Ber07]{MR2285813}
+Olivier Bernardi.
+\newblock Bijective counting of tree-rooted maps and shuffles of parenthesis
+  systems.
+\newblock {\em Electron. J. Combin.}, 14(1):Research Paper 9, 36 pp.
+  (electronic), 2007.
+
+\bibitem[Ber08a]{MR2428901}
+Olivier Bernardi.
+\newblock A characterization of the {T}utte polynomial via combinatorial
+  embeddings.
+\newblock {\em Ann. Comb.}, 12(2):139--153, 2008.
+
+\bibitem[Ber08b]{MR2438581}
+Olivier Bernardi.
+\newblock Tutte polynomial, subgraphs, orientations and sandpile model: new
+  connections via embeddings.
+\newblock {\em Electron. J. Combin.}, 15(1):Research Paper 109, 53, 2008.
+
+\bibitem[BJ92]{Baillie199244}
+Clive~F. Baillie and Desmond~A. Johnston.
+\newblock Multiple {P}otts models coupled to two-dimensional quantum gravity.
+\newblock {\em Physics Letters B}, 286(1-2):44 -- 52, 1992.
+
+\bibitem[BKW76]{0305-4470-9-3-009}
+Rodney~J. Baxter, Stewart~B. Kelland, and Frank~Y. Wu.
+\newblock Equivalence of the potts model or whitney polynomial with an ice-type
+  model.
+\newblock {\em Journal of Physics A: Mathematical and General}, 9(3):397, 1976.
+
+\bibitem[BLR15]{berestyckilaslierray}
+N.~{Berestycki}, B.~{Laslier}, and G.~{Ray}.
+\newblock {Critical exponents on Fortuin--Kastelyn weighted planar maps}.
+\newblock {\em ArXiv e-prints}, February 2015, 1502.00450.
+
+\bibitem[Cat88]{0295-5075-7-8-009}
+Michael~E. Cates.
+\newblock The {L}iouville field theory of random surfaces: When is the bosonic
+  string a branched polymer?
+\newblock {\em EPL (Europhysics Letters)}, 7(8):719, 1988.
+
+\bibitem[{Che}15]{2015arXiv150201013C}
+L.~{Chen}.
+\newblock {Basic properties of the infinite critical-FK random map}.
+\newblock {\em ArXiv e-prints}, February 2015, 1502.01013.
+
+\bibitem[Dau95]{Daul-1995}
+Jean-Marc Daul.
+\newblock {Q-States Potts model on a random planar lattice}, 1995,
+  arXiv:hep-th/9502014.
+
+\bibitem[Dav85]{MR788098}
+Fran{\c{c}}ois David.
+\newblock Planar diagrams, two-dimensional lattice gravity and surface models.
+\newblock {\em Nuclear Phys. B}, 257(1):45--58, 1985.
+
+\bibitem[Dav97]{MR1432821}
+Fran{\c{c}}ois David.
+\newblock A scenario for the {$c>1$} barrier in non-critical bosonic strings.
+\newblock {\em Nuclear Phys. B}, 487(3):633--649, 1997.
+
+\bibitem[DK88]{1988PhRvL..61.1433D}
+Bertrand {Duplantier} and Ivan~K. {Kostov}.
+\newblock {Conformal spectra of polymers on a random surface}.
+\newblock {\em Physical Review Letters}, 61:1433--1437, September 1988.
+
+\bibitem[DK90]{1990NuPhB.340..491D}
+Bertrand {Duplantier} and Ivan~K. {Kostov}.
+\newblock {Geometrical critical phenomena on a random surface of arbitrary
+  genus}.
+\newblock {\em Nuclear Physics B}, 340:491--541, August 1990.
+
+\bibitem[DMS14]{dms2014mating}
+B.~{Duplantier}, J.~{Miller}, and S.~{Sheffield}.
+\newblock {Liouville quantum gravity as a mating of trees}.
+\newblock {\em ArXiv e-prints}, September 2014, 1409.7055.
+
+\bibitem[DS09]{MR2501276}
+Bertrand Duplantier and Scott Sheffield.
+\newblock Duality and the {K}nizhnik-{P}olyakov-{Z}amolodchikov relation in
+  {L}iouville quantum gravity.
+\newblock {\em Phys. Rev. Lett.}, 102(15):150603, 4, 2009.
+
+\bibitem[DS11a]{2008arXiv0808.1560D}
+Bertrand Duplantier and Scott Sheffield.
+\newblock Liouville quantum gravity and {KPZ}.
+\newblock {\em Invent. Math.}, 185(2):333--393, 2011.
+
+\bibitem[DS11b]{2010arXiv1012.4800D}
+Bertrand Duplantier and Scott Sheffield.
+\newblock Schramm-loewner evolution and liouville quantum gravity.
+\newblock {\em Physical review letters}, 107(13):131305, 2011.
+
+\bibitem[DZ09]{dembo2009large}
+Amir Dembo and Ofer Zeitouni.
+\newblock {\em Large deviations techniques and applications}, volume~38.
+\newblock Springer Science \& Business Media, 2009.
+
+\bibitem[EB99]{1999PhLB..463..273E}
+Bertrand {Eynard} and G.~{Bonnet}.
+\newblock {The {P}otts-q random matrix model: loop equations, critical
+  exponents, and rational case}.
+\newblock {\em Physics Letters B}, 463:273--279, September 1999,
+  arXiv:hep-th/9906130.
+
+\bibitem[Eyn11]{2006math.ph..11087E}
+B.~Eynard.
+\newblock Formal matrix integrals and combinatorics of maps.
+\newblock In {\em Random matrices, random processes and integrable systems},
+  CRM Ser. Math. Phys., pages 415--442. Springer, New York, 2011.
+
+\bibitem[Geo11]{georgii2011gibbs}
+Hans-Otto Georgii.
+\newblock {\em Gibbs measures and phase transitions}, volume~9.
+\newblock Walter de Gruyter, 2011.
+
+\bibitem[GM15]{strongertopology}
+E.~Gwynne and J.~Miller.
+\newblock Convergence of the topology of critical {F}ortuin-{K}asteleyn planar
+  maps to that of {CLE}$_\kappa$ on a {L}iouville quantum surface.
+\newblock 2015.
+\newblock In preparation.
+
+\bibitem[GMS15]{gwynnemaosun}
+E.~{Gwynne}, C.~{Mao}, and X.~{Sun}.
+\newblock {Scaling limits for the critical Fortuin-Kasteleyn model on a random
+  planar map I: cone times}.
+\newblock {\em ArXiv e-prints}, February 2015, 1502.00546.
+
+\bibitem[GR13]{2011arXiv1101.1320G}
+James~T. Gill and Steffen Rohde.
+\newblock On the {R}iemann surface type of random planar maps.
+\newblock {\em Rev. Mat. Iberoam.}, 29(3):1071--1090, 2013.
+
+\bibitem[GS15a]{finitevolumeestimates}
+E.~{Gwynne} and X.~{Sun}.
+\newblock {Scaling limits for the critical Fortuin-Kastelyn model on a random
+  planar map II: local estimates and empty reduced word exponent}.
+\newblock {\em ArXiv e-prints}, May 2015, 1505.03375.
+
+\bibitem[GS15b]{finitevolumelimit}
+E.~Gwynne and X.~Sun.
+\newblock Scaling limits for the critical {F}ortuin-{K}astelyn model on a
+  random planar map {III}: finite volume case.
+\newblock 2015.
+\newblock In preparation.
+
+\bibitem[Har94]{MR1281359}
+Geoffrey Harris.
+\newblock Percolation on strings and the cover-up of the {$c=1$} disaster.
+\newblock {\em Nuclear Phys. B}, 418(1-2):278--304, 1994.
+
+\bibitem[KN04]{MR2065722}
+Wouter Kager and Bernard Nienhuis.
+\newblock A guide to stochastic {L}\"owner evolution and its applications.
+\newblock {\em J. Statist. Phys.}, 115(5-6):1149--1229, 2004.
+
+\bibitem[{Kos}89a]{1989MPLA....4..217K}
+Ivan~K. {Kostov}.
+\newblock {O(n) Vector Model on a Planar Random Lattice:. Spectrum of Anomalous
+  Dimensions}.
+\newblock {\em Modern Physics Letters A}, 4:217--226, 1989.
+
+\bibitem[{Kos}89b]{1989NuPhB.326..583K}
+Ivan~K. {Kostov}.
+\newblock {The ADE face models on a fluctuating planar lattice}.
+\newblock {\em Nuclear Physics B}, 326:583--612, November 1989.
+
+\bibitem[KPZ88]{MR947880}
+Vadim~G. Knizhnik, Alexander~M. Polyakov, and Alexander~B. Zamolodchikov.
+\newblock Fractal structure of {$2$}{D}-quantum gravity.
+\newblock {\em Modern Phys. Lett. A}, 3(8):819--826, 1988.
+
+\bibitem[LG95]{MR1339740}
+Jean-Fran{\c{c}}ois Le~Gall.
+\newblock The {B}rownian snake and solutions of {$\Delta u=u^2$} in a domain.
+\newblock {\em Probab. Theory Related Fields}, 102(3):393--432, 1995.
+
+\bibitem[LG07]{MR2336042}
+Jean-Fran{\c{c}}ois Le~Gall.
+\newblock The topological structure of scaling limits of large planar maps.
+\newblock {\em Invent. Math.}, 169(3):621--670, 2007.
+
+\bibitem[LG10]{2008LeGall}
+Jean-Fran{\c{c}}ois Le~Gall.
+\newblock Geodesics in large planar maps and in the {B}rownian map.
+\newblock {\em Acta Math.}, 205(2):287--360, 2010.
+
+\bibitem[LG13]{2011arXiv1105.4842L}
+Jean-Fran{\c{c}}ois Le~Gall.
+\newblock Uniqueness and universality of the {B}rownian map.
+\newblock {\em Ann. Probab.}, 41(4):2880--2960, 2013.
+
+\bibitem[LGM12]{2011arXiv1101.4856L}
+Jean-Fran{\c{c}}ois Le~Gall and Gr{\'e}gory Miermont.
+\newblock Scaling limits of random trees and planar maps.
+\newblock In {\em Probability and statistical physics in two and more
+  dimensions}, volume~15 of {\em Clay Math. Proc.}, pages 155--211. Amer. Math.
+  Soc., Providence, RI, 2012.
+
+\bibitem[LGP08]{MR2438999}
+Jean-Fran{\c{c}}ois Le~Gall and Fr{\'e}d{\'e}ric Paulin.
+\newblock Scaling limits of bipartite planar maps are homeomorphic to the
+  2-sphere.
+\newblock {\em Geom. Funct. Anal.}, 18(3):893--918, 2008.
+
+\bibitem[Mie08]{MR2399286}
+Gr{\'e}gory Miermont.
+\newblock On the sphericity of scaling limits of random planar
+  quadrangulations.
+\newblock {\em Electron. Commun. Probab.}, 13:248--257, 2008.
+
+\bibitem[Mie13]{2011arXiv1104.1606M}
+Gr{\'e}gory Miermont.
+\newblock The {B}rownian map is the scaling limit of uniform random plane
+  quadrangulations.
+\newblock {\em Acta Math.}, 210(2):319--401, 2013.
+
+\bibitem[MS13]{ms2013imag4}
+J.~{Miller} and S.~{Sheffield}.
+\newblock {Imaginary geometry IV: interior rays, whole-plane reversibility, and
+  space-filling trees}.
+\newblock {\em ArXiv e-prints}, February 2013.
+
+\bibitem[MS15]{quantum_spheres}
+J.~{Miller} and S.~{Sheffield}.
+\newblock {Liouville quantum gravity spheres as matings of finite-diameter
+  trees}.
+\newblock {\em ArXiv e-prints}, June 2015, 1506.03804.
+
+\bibitem[MSZ14]{multiburger}
+Cheng Mao, Xin Sun, and Tianyou Zhou.
+\newblock Inventory accumulation with k products.
+\newblock 2014.
+
+\bibitem[Mul67]{MR0205882}
+Ronald~C. Mullin.
+\newblock On the enumeration of tree-rooted maps.
+\newblock {\em Canad. J. Math.}, 19:174--183, 1967.
+
+\bibitem[Pol81a]{MR623209}
+Alexander~M. Polyakov.
+\newblock Quantum geometry of bosonic strings.
+\newblock {\em Phys. Lett. B}, 103(3):207--210, 1981.
+
+\bibitem[Pol81b]{MR623210}
+Alexander~M. Polyakov.
+\newblock Quantum geometry of fermionic strings.
+\newblock {\em Phys. Lett. B}, 103(3):211--213, 1981.
+
+\bibitem[{Pol}08]{2008arXiv0812.0183}
+Alexander~M. {Polyakov}.
+\newblock {From Quarks to Strings}.
+\newblock 2008, arXiv:0812.0183.
+
+\bibitem[Sch97]{MR1465581}
+Gilles Schaeffer.
+\newblock Bijective census and random generation of {E}ulerian planar maps with
+  prescribed vertex degrees.
+\newblock {\em Electron. J. Combin.}, 4(1):Research Paper 20, 14 pp.\
+  (electronic), 1997.
+
+\bibitem[She09]{sheffield-2006}
+Scott Sheffield.
+\newblock Exploration trees and conformal loop ensembles.
+\newblock {\em Duke Math. J.}, 147(1):79--129, 2009.
+
+\bibitem[{She}10]{2010arXiv1012.4797S}
+Scott {Sheffield}.
+\newblock {Conformal weldings of random surfaces: SLE and the quantum gravity
+  zipper}.
+\newblock {\em ArXiv e-prints}, December 2010, 1012.4797.
+
+\bibitem[SW12]{2010merged}
+Scott Sheffield and Wendelin Werner.
+\newblock Conformal loop ensembles: the {M}arkovian characterization and the
+  loop-soup construction.
+\newblock {\em Ann. of Math. (2)}, 176(3):1827--1917, 2012.
+
+\bibitem[SW15]{sunwilsonsandpile}
+X.~{Sun} and D.~B. {Wilson}.
+\newblock {Sandpiles and unicycles on random planar maps}.
+\newblock {\em ArXiv e-prints}, June 2015, 1506.08881.
+
+\bibitem[Tho93]{Thorleifsson1993787}
+Gudmar Thorleifsson.
+\newblock Coupling of multiple q-state {P}otts models to 2d gravity.
+\newblock {\em Nuclear Physics B - Proceedings Supplements}, 30:787 -- 790,
+  1993.
+\newblock Proceedings of the International Symposium on.
+
+\bibitem[Tut68]{MR0218276}
+William~T. Tutte.
+\newblock On the enumeration of planar maps.
+\newblock {\em Bull. Amer. Math. Soc.}, 74:64--74, 1968.
+
+\end{thebibliography}

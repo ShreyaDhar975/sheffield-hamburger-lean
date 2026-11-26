@@ -1,0 +1,60 @@
+# Survey: Lean 4 formalization status of dependencies for Sheffield hamburger-cheeseburger / Donsker-type work
+
+Mathlib checked: /Users/shrey/claude lean compilation/SheffieldHamburger/.lake/packages/mathlib (HEAD dated 2026-11-16; very recent, module-system style files).
+Paths below are relative to Mathlib/. Method: grep/read only.
+
+## 1. Local Mathlib
+
+| Topic | Status | File : declaration |
+|---|---|---|
+| Brownian motion (predicate) | PRESENT (definition + basic theory only) | Probability/BrownianMotion/Basic.lean : `IsPreBrownianReal`, `IsBrownianReal` (X : ℝ≥0 → Ω → ℝ, a.s. continuous paths, fdd = `projectiveFamily`), `IsGaussianProcess.isPreBrownianReal_of_covariance`, `HasIndepIncrements.isPreBrownianReal_of_hasLaw`, `IsPreBrownianReal.indepFun_shift` (weak Markov), `.neg/.smul/.shift/.tendsto_nhds_zero` |
+| Brownian fdd | PRESENT | Probability/BrownianMotion/GaussianProjectiveFamily.lean : `BrownianReal.covMatrix` (min s t), `projectiveFamily`, `isProjectiveMeasureFamily_projectiveFamily` |
+| Wiener measure / EXISTENCE of Brownian motion | ABSENT. Docstring says Kolmogorov extension "not in Mathlib yet" for this file, though MeasureTheory/Constructions/KolmogorovExtension.lean and ProjectiveFamilyContent.lean exist. No continuous modification theorem: Probability/Process/Kolmogorov.lean only defines `IsKolmogorovProcess`/`IsAEKolmogorovProcess` (Kolmogorov-Chentsov theorem itself not there). No `wienerMeasure`. |
+| Donsker / functional CLT | ABSENT |
+| CLT 1D | PRESENT | Probability/CentralLimitTheorem.lean : `tendstoInDistribution_inv_sqrt_mul_sum` (mean 0, var 1), `tendstoInDistribution_inv_sqrt_mul_sum_sub` (general mean/var, iid real, limit `gaussianReal 0 v`) |
+| Multivariate CLT | ABSENT as a theorem. Ingredients present: Probability/CramerWold.lean : `tendstoInDistribution_iff_tendstoInDistribution_inner` (Cramér-Wold); Lévy: MeasureTheory/Measure/LevyConvergence.lean : `ProbabilityMeasure.tendsto_iff_tendsto_charFun`, `tendstoInDistribution_iff_tendsto_charFun` |
+| Martingale CLT | ABSENT |
+| Kolmogorov 0-1 | PRESENT | Probability/Independence/ZeroOne.lean : `measure_zero_or_one_of_measurableSet_limsup` (+ `Kernel.` version), `measure_eq_zero_or_one_of_indepSet_self`, `indep_biSup_compl` |
+| Birkhoff / Kingman ergodic thm | Pointwise Birkhoff theorem NOT found. Present: Dynamics/BirkhoffSum/{Basic,Average,Maximal,...}.lean (`birkhoffSum`, `birkhoffAverage`, a Maximal file); Dynamics/Ergodic/Ergodic.lean (`Ergodic`, `PreErgodic`, `Ergodic.of_preimage_eq`), Dynamics/Ergodic/EmpiricalMeasure.lean. Kingman absent. (Order/Birkhoff.lean is unrelated lattice Birkhoff.) |
+| SLLN | PRESENT | Probability/StrongLaw.lean : `strong_law_ae_real`, `strong_law_ae` (Banach-valued), `strong_law_Lp` |
+| Optional stopping | PRESENT (discrete time) | Probability/Martingale/OptionalStopping.lean : `submartingale_iff_expected_stoppedValue_mono`, `Submartingale.expected_stoppedValue_mono`; OptionalSampling.lean : `stoppedValue_ae_eq_restrict_eq`. Continuous-time optional stopping absent. |
+| Doob inequalities | Doob maximal inequality PRESENT: OptionalStopping.lean : `MeasureTheory.maximal_ineq`. Doob L^p inequality not found. Doob upcrossing/convergence PRESENT: Martingale/Upcrossing.lean, Martingale/Convergence.lean (`Submartingale.ae_tendsto_limitProcess`) |
+| Tightness / Prokhorov | PRESENT | MeasureTheory/Measure/Tight.lean : `IsTightMeasureSet`; TightNormed.lean; MeasureTheory/Measure/Prokhorov.lean : `isCompact_closure_of_isTightMeasureSet`, `isTightMeasureSet_of_isCompact_closure` (both directions of Prokhorov for ProbabilityMeasure) |
+| Weak convergence | PRESENT | MeasureTheory/Measure/ProbabilityMeasure.lean : `ProbabilityMeasure` (weak topology), LevyProkhorovMetric.lean, MeasureTheory/Function/ConvergenceInDistribution.lean : `TendstoInDistribution` |
+| Skorokhod space / cadlag | cadlag predicate only: Topology/Order/Cadlag.lean : `IsCadlag`. No Skorokhod space/topology (J1 metric), no D[0,1] as a Polish space. |
+| Covariance matrices | PRESENT in some form | Probability/Moments/CovarianceBilinDual.lean : `covarianceBilinDual`; Brownian `covMatrix`; Gaussian/Multivariate.lean : `multivariateGaussian (μ) (S : Matrix ι ι ℝ)`, `stdGaussian` |
+| Multivariate Gaussian | PRESENT | Probability/Distributions/Gaussian/{Basic,Multivariate,CharFun,Fernique,Real}.lean : `IsGaussian`, `stdGaussian`, `multivariateGaussian`, `gaussianReal`; Gaussian/IsGaussianProcess/*, HasGaussianLaw/* |
+| iid random walks, recurrence | ABSENT. No random-walk definition, no recurrence/transience (grep randomWalk/Recurr: only unrelated hits). Only generic sums of iid (IdentDistrib, iIndepFun). |
+| Stopping times | PRESENT | Probability/Process/Stopping.lean : `IsStoppingTime` (τ : Ω → WithTop ι); Process/HittingTime.lean; Process/Filtration.lean; Process/Adapted.lean; Predictable.lean; LocalProperty.lean |
+| Free monoid | Mathlib has `FreeMonoid` (Algebra/FreeMonoid/*, not located by my grep pattern in this pass because of file layout; List-based, standard) - treat as present; I did not open it. |
+| Free group reduced words | PRESENT | GroupTheory/FreeGroup/Reduce.lean : `FreeGroup.reduce` (+ `FreeGroup.Basic`, `IsReduced` not confirmed) |
+| Catalan numbers | PRESENT | Combinatorics/Enumerative/Catalan/Basic.lean : `catalan`, `catalan_succ`, `catalan_succ'`; RingTheory/PowerSeries/Catalan.lean : `PowerSeries.catalanSeries`; also Dyck words in Combinatorics/Enumerative/DyckWord.lean (expected, not opened) |
+| Planar maps / combinatorial maps | ABSENT (no PlanarMap/CombinatorialMap/Hypermap). Only Mathlib's Combinatorics/SimpleGraph; no embeddings/rotation systems. |
+
+Caveat: the FreeMonoid and DyckWord rows were not opened in detail; run `grep -rn "DyckWord\|structure FreeMonoid\|def FreeMonoid" Mathlib` to confirm.
+
+## 2. Web
+
+- Degenne et al., "Formalization of Brownian motion in Lean": arXiv https://arxiv.org/abs/2511.20118 ; repo https://github.com/RemyDegenne/brownian-motion ; blueprint https://remydegenne.github.io/brownian-motion/blueprint/ . Scope: Caratheodory/Kolmogorov extension, Gaussian measures on Banach spaces, Kolmogorov-Chentsov continuity, construction of Brownian motion (stated complete; being upstreamed into Mathlib, which explains the BrownianMotion/ folder above). Stochastic integrals / Ito in progress. No Donsker found there.
+- Donsker's invariance principle: no Lean formalization found. A third-party library (formal-mathfin, https://github.com/formal-applied-math/formal-mathfin) states that CRR-to-BS price-process (Donsker-type) convergence is not formalized.
+- CLT: in Mathlib (1D, via Levy continuity), originating from Degenne's CLT project with Thomas Zhu and Etienne Marion. Docs: https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/CentralLimitTheorem.html . Also an unreviewed agent-generated repo https://github.com/brandonbell9999/CentralLimitTheorem (not vetted).
+- Sheffield hamburger-cheeseburger / inventory accumulation / mated-CRT / LQG: no dedicated formalization found by search other than the leobon12 repo below (one search engine pass; not exhaustive).
+
+### https://github.com/leobon12/lean-formalizations (results/ has 23 folders)
+Self-described: selected Lean 4 formalizations of probability/geometry results developed "under Leonardo Bonanno's direction with AI assistance"; Lean v4.34.0-rc2 + pinned Mathlib; `Certificate.lean` checks axiom dependencies (propext, choice, Quot.sound). Treat as unvetted AI-assisted work; README itself says "a definition of a proposition alone is not a proof". Some libraries depend on private packages (e.g. GMCTilings, ParameterizedWalk) so are not buildable standalone.
+
+Folders: almost-sure-higher-dimensional-lfpp, almost-sure-supercritical-lfpp, bou-rabee-gwynne, elementary-sle8-continuity, gaussian-lqg-distance, gmc-sampled-tilings-quenched-convergence, gwynne-miller-sheffield, gwynne-sung, harmonic-functions-mated-crt-maps, higher-dim-lfpp, higher-dimensional-lqg-continuity, higher-dimensional-lqg-metric, imaginary-geometry-i, liouville-brownian-motion, lqg-metric, mesh-only, odd-dimensional-fields-and-quantum-cones, quantum-zipper, reflected-gms, small-gamma-dimension, small-parameter-lqg-geodesics, supercritical-conformal-covariance, supercritical-lqg-uniqueness. (Page said "View all files": list may be truncated.)
+
+results/ folders contain only README.md (+ verification.json / Check.lean); the Lean sources live at repo-root libraries.
+- quantum-zipper (https://github.com/leobon12/lean-formalizations/tree/main/results/quantum-zipper): README.md, verification.json. Lean: QuantumZipper/Statements/Thm11..Thm18PaperMO.lean, Prop16*.lean, Prop17.lean; QuantumZipper/Proofs/{Thm11/Final, Thm12/Main, Zipper/FieldLawler4Final, MainResults13, Zipper/Cor15FullMain, Section5/Prop16*,Prop1617Proved, MainResults18}.lean (base https://github.com/leobon12/lean-formalizations/blob/main/). About quantum zippers (Gaussian free field/ LQG); not relevant to hamburger-cheeseburger.
+- gwynne-miller-sheffield (.../results/gwynne-miller-sheffield): README.md only. Lean: ReflectedGMS/GMS/Theorem116Statement.lean, Theorem116.lean, GeomTopTransfer.lean (reflected Gwynne-Miller-Sheffield, about SLE/LQG topology, not the Sheffield hamburger bijection).
+- bou-rabee-gwynne: BouRabeeGwynne/TheoremAStatement.lean, TheoremAProved.lean (`theoremA_proved`): stopped random walk -> Brownian motion convergence (Prokhorov distance on curves mod time parametrization) on Lipschitz domains, Theorem B(a) in Section3TheoremBPartA.lean (`theoremB_part_a`). This is the closest to "random walk convergence to BM", but it is conductance-weighted random walks on domains with a "global approximation hypothesis", and I could not confirm from READMEs whether it contains a reusable Donsker lemma or a reusable convergence-in-law definition. Inspect TheoremAStatement.lean before reuse.
+- harmonic-functions-mated-crt-maps: library MatedCRTHarmonic: `MatedCRT.graph`, `MatedCRT.cell`, `LFMultigraph`, `dirichletEnergy`, `IsHarmonicExtension`, `IsTutteEmbedding`, `exitGreen`, `walkLaw/vertexPath/hitTime`. Mated-CRT map IS concretely defined (from a pair of boundary-length processes) -- potentially reusable. Brownian motion is Mathlib's `IsBrownianReal`; correlated BM is bundle `IsCorrelatedBM2`; mating-of-trees is an abstract 24-field hypothesis bundle `IsMatingOfTreesCoupling` (no SLE/LQG construction). Main theorems conditional on that bundle.
+- liouville-brownian-motion: `IsWholeSpaceLGF` (whole-space log-correlated field) with witness `exists_isWholeSpaceLGF`, `lbmGMC`, Wiener measure `bm x`/`isBrownian_euclideanWienerLaw`; requires private libs.
+- gaussian-lqg-distance / lqg-metric: GFF abstract: `IsNormalizedWPGFF h P` (property of the law, not constructed), `IsCanonicalLQGMetric` is a hypothesis.
+- No folder gives: a reusable Donsker, a convergence-in-law definition beyond Mathlib's, a constructed GFF, or any hamburger-cheeseburger / inventory-accumulation / Sheffield bijection / walk-on-Z^2-with-cone-times content.
+
+## 3. Bottom line for the hamburger-cheeseburger project
+
+Available (cite from Mathlib): iid sums, SLLN, 1D CLT, Levy continuity, Cramér-Wold, Gaussians (1D and multivariate), covariance, weak convergence, tightness+Prokhorov, stopping times, optional stopping, Doob maximal, martingale convergence, Kolmogorov 0-1, Brownian motion as a predicate (`IsBrownianReal`) with fdd and weak Markov, Catalan numbers, free groups' `reduce`.
+Missing (must be built or imported): Donsker/functional CLT, multivariate CLT theorem, martingale CLT, Wiener measure / existence theorem for `IsBrownianReal` in the pinned Mathlib (check blueprint repo; may not yet be upstream), Skorokhod/D-space topology (only `IsCadlag`), pointwise Birkhoff/Kingman, random walk definition + recurrence, combinatorial/planar maps, hamburger-cheeseburger words/reduction (FreeGroup.reduce is the nearest analogue, but Sheffield's reduction has an F-symbol with a semigroup quotient, not a group), mated-CRT scaling limits, GFF/LQG (only abstract hypotheses in leobon12 repo).

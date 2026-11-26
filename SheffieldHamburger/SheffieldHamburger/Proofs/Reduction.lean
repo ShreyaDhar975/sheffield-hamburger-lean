@@ -1,0 +1,1637 @@
+import SheffieldHamburger.Defs
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal NNReal
+
+noncomputable section
+
+namespace Sheffield.Proved
+open Sheffield
+
+/-! ## List helper lemmas -/
+
+lemma extractLast_none {α : Type*} (P : α → Bool) :
+    ∀ (l : List α), extractLast P l = none → ∀ y ∈ l, P y = false := by
+  intro l
+  induction l with
+  | nil => intro h y hy; simp at hy
+  | cons a l ih =>
+    intro h y hy
+    rcases hl : extractLast P l with _ | ⟨z, m⟩
+    · by_cases hP : P a = true
+      · simp [extractLast, hl, hP] at h
+      · have hPa : P a = false := by simpa using hP
+        rcases List.mem_cons.1 hy with rfl | hy
+        · exact hPa
+        · exact ih hl y hy
+    · simp [extractLast, hl] at h
+
+lemma extractLast_spec {α : Type*} (P : α → Bool) :
+    ∀ (l : List α) (x : α) (l' : List α), extractLast P l = some (x, l') →
+      ∃ l1 l2, l = l1 ++ x :: l2 ∧ l' = l1 ++ l2 ∧ P x = true ∧ ∀ y ∈ l2, P y = false := by
+  intro l
+  induction l with
+  | nil => intro x l' h; simp [extractLast] at h
+  | cons a l ih =>
+    intro x l' h
+    rcases hl : extractLast P l with _ | ⟨y, m⟩
+    · by_cases hP : P a = true
+      · simp [extractLast, hl, hP] at h
+        obtain ⟨rfl, rfl⟩ := h
+        refine ⟨[], l, rfl, rfl, hP, ?_⟩
+        intro y hy
+        exact extractLast_none P l hl y hy
+      · simp [extractLast, hl, hP] at h
+    · simp [extractLast, hl] at h
+      obtain ⟨rfl, rfl⟩ := h
+      obtain ⟨l1, l2, h1, h2, h3, h4⟩ := ih y m hl
+      exact ⟨a :: l1, l2, by simp [h1], by simp [h2], h3, h4⟩
+
+lemma extractFirst_none {α : Type*} (P : α → Bool) :
+    ∀ (l : List α), extractFirst P l = none → ∀ y ∈ l, P y = false := by
+  intro l
+  induction l with
+  | nil => intro h y hy; simp at hy
+  | cons a l ih =>
+    intro h y hy
+    by_cases hP : P a = true
+    · simp [extractFirst, hP] at h
+    · have hPa : P a = false := by simpa using hP
+      rcases hl : extractFirst P l with _ | ⟨z, m⟩
+      · rcases List.mem_cons.1 hy with rfl | hy
+        · exact hPa
+        · exact ih hl y hy
+      · simp [extractFirst, hl, hP] at h
+
+lemma extractFirst_spec {α : Type*} (P : α → Bool) :
+    ∀ (l : List α) (x : α) (l' : List α), extractFirst P l = some (x, l') →
+      ∃ l1 l2, l = l1 ++ x :: l2 ∧ l' = l1 ++ l2 ∧ P x = true ∧ ∀ y ∈ l1, P y = false := by
+  intro l
+  induction l with
+  | nil => intro x l' h; simp [extractFirst] at h
+  | cons a l ih =>
+    intro x l' h
+    by_cases hP : P a = true
+    · simp [extractFirst, hP] at h
+      obtain ⟨rfl, rfl⟩ := h
+      exact ⟨[], l, rfl, rfl, hP, by simp⟩
+    · have hPa : P a = false := by simpa using hP
+      rcases hl : extractFirst P l with _ | ⟨y, m⟩
+      · simp [extractFirst, hl, hP] at h
+      · simp [extractFirst, hl, hP] at h
+        obtain ⟨rfl, rfl⟩ := h
+        obtain ⟨l1, l2, h1, h2, h3, h4⟩ := ih y m hl
+        refine ⟨a :: l1, l2, by simp [h1], by simp [h2], h3, ?_⟩
+        intro z hz
+        rcases List.mem_cons.1 hz with rfl | hz
+        · exact hPa
+        · exact h4 z hz
+
+lemma extractLast_concat {α : Type*} (P : α → Bool) (l : List α) (a : α) :
+    extractLast P (l ++ [a]) =
+      if P a = true then some (a, l)
+      else (extractLast P l).map (fun p => (p.1, p.2 ++ [a])) := by
+  induction l with
+  | nil => by_cases h : P a = true <;> simp [extractLast, h]
+  | cons b l ih =>
+    by_cases h : P a = true
+    · rcases hl : extractLast P l with _ | ⟨y, m⟩ <;> simp [extractLast, ih, h, hl]
+    · rcases hl : extractLast P l with _ | ⟨y, m⟩ <;> by_cases hb : P b = true <;>
+        simp [extractLast, ih, h, hl, hb]
+
+/-! ## Step respects the relations -/
+
+lemma foldl_rel {u v : FreeMonoid Sym} (h : Rel u v) (s : Reduced) :
+    (FreeMonoid.toList u).foldl Reduced.step s = (FreeMonoid.toList v).foldl Reduced.step s := by
+  cases h with
+  | fulfill b =>
+    obtain ⟨os, bs⟩ := s
+    have hb : (Demand.ord b).fills b = true := by simp [Demand.fills]
+    simp [Reduced.step, Reduced.fill, extractLast_concat, hb]
+  | fulfillFlex b =>
+    obtain ⟨os, bs⟩ := s
+    have hb : ∀ b, Demand.fills .flex b = true := fun _ => rfl
+    simp [Reduced.step, Reduced.fill, extractLast_concat, hb]
+  | commCh =>
+    obtain ⟨os, bs⟩ := s
+    have hC : Demand.fills (.ord .H) .C = false := rfl
+    rcases hx : extractLast (Demand.fills (Demand.ord Burger.H)) bs with _ | ⟨x, l'⟩ <;>
+      simp [Reduced.step, Reduced.fill, extractLast_concat, hC, hx]
+  | commHc =>
+    obtain ⟨os, bs⟩ := s
+    have hC : Demand.fills (.ord .C) .H = false := rfl
+    rcases hx : extractLast (Demand.fills (Demand.ord Burger.C)) bs with _ | ⟨x, l'⟩ <;>
+      simp [Reduced.step, Reduced.fill, extractLast_concat, hC, hx]
+
+theorem reduce_eq_of_conGen {u v : FreeMonoid Sym} (h : conGen Rel u v) :
+    reduce (FreeMonoid.toList u) = reduce (FreeMonoid.toList v) := by
+  have key : ∀ u v : FreeMonoid Sym, ConGen.Rel Rel u v → ∀ s : Reduced,
+      (FreeMonoid.toList u).foldl Reduced.step s = (FreeMonoid.toList v).foldl Reduced.step s := by
+    intro u v h
+    induction h with
+    | of x y hxy => intro s; exact foldl_rel hxy s
+    | refl x => intro s; rfl
+    | symm _ ih => intro s; exact (ih s).symm
+    | trans _ _ ih1 ih2 => intro s; exact (ih1 s).trans (ih2 s)
+    | mul _ _ ih1 ih2 =>
+      intro s
+      rw [FreeMonoid.toList_mul, FreeMonoid.toList_mul, List.foldl_append, List.foldl_append,
+        ih1 s, ih2]
+  have h' : ConGen.Rel Rel u v := h
+  exact key u v h' Reduced.empty
+
+/-! ## Algebra in `G` -/
+
+def gs (s : Sym) : G := toG [s]
+
+lemma toG_append (a b : List Sym) : toG (a ++ b) = toG a * toG b := by
+  simp [toG, FreeMonoid.ofList_append]
+
+lemma toG_nil : toG [] = 1 := by simp [toG]
+
+lemma toG_eq_prod (w : List Sym) : toG w = (w.map gs).prod := by
+  induction w with
+  | nil => simp [toG_nil]
+  | cons x w ih =>
+    have : toG (x :: w) = toG [x] * toG w := toG_append [x] w
+    rw [this, ih]; simp [gs]
+
+lemma gs_comm (b : Burger) (o : Demand) (h : o.fills b = false) :
+    gs (.burger b) * gs o.toSym = gs o.toSym * gs (.burger b) := by
+  have e : ∀ a c, toG [a, c] = gs a * gs c := fun a c => toG_append [a] [c]
+  rw [← e, ← e]
+  cases o with
+  | flex => simp [Demand.fills] at h
+  | ord b' =>
+    cases b <;> cases b' <;> simp [Demand.fills] at h
+    · exact PresentedMonoid.mk_eq_mk_of_rel Rel.commCh
+    · exact PresentedMonoid.mk_eq_mk_of_rel Rel.commHc
+
+lemma gs_cancel (b : Burger) (o : Demand) (h : o.fills b = true) :
+    gs (.burger b) * gs o.toSym = 1 := by
+  have e : ∀ a c, toG [a, c] = gs a * gs c := fun a c => toG_append [a] [c]
+  rw [← e]
+  cases o with
+  | flex => exact PresentedMonoid.mk_eq_mk_of_rel (Rel.fulfillFlex b)
+  | ord b' =>
+    simp [Demand.fills] at h
+    subst h
+    exact PresentedMonoid.mk_eq_mk_of_rel (Rel.fulfill b')
+
+def PO (os : List Demand) : G := (os.map fun o => gs o.toSym).prod
+def PB (bs : List Burger) : G := (bs.map fun b => gs (.burger b)).prod
+
+lemma toG_toWord (r : Reduced) : toG r.toWord = PO r.orders * PB r.burgers := by
+  simp [Reduced.toWord, toG_append, toG_eq_prod, PO, PB, List.map_map, Function.comp_def]
+
+lemma commute_PB (bs : List Burger) (o : Demand) (h : ∀ y ∈ bs, o.fills y = false) :
+    PB bs * gs o.toSym = gs o.toSym * PB bs := by
+  unfold PB
+  apply Commute.list_prod_left
+  intro x hx
+  obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hx
+  exact gs_comm b o (h b hb)
+
+lemma commute_PO (os : List Demand) (b : Burger) (h : ∀ y ∈ os, y.fills b = false) :
+    gs (.burger b) * PO os = PO os * gs (.burger b) := by
+  unfold PO
+  apply Commute.list_prod_right
+  intro x hx
+  obtain ⟨o, ho, rfl⟩ := List.mem_map.1 hx
+  exact gs_comm b o (h o ho)
+
+lemma PO_append (a b : List Demand) : PO (a ++ b) = PO a * PO b := by simp [PO]
+lemma PB_append (a b : List Burger) : PB (a ++ b) = PB a * PB b := by simp [PB]
+
+lemma PO_single (o : Demand) : PO [o] = gs o.toSym := by simp [PO]
+lemma PB_single (b : Burger) : PB [b] = gs (.burger b) := by simp [PB]
+lemma PO_cons (o : Demand) (os : List Demand) : PO (o :: os) = gs o.toSym * PO os := by simp [PO]
+lemma PB_cons (b : Burger) (bs : List Burger) : PB (b :: bs) = gs (.burger b) * PB bs := by
+  simp [PB]
+
+lemma toG_fill (s : Reduced) (o : Demand) : toG (s.fill o).toWord = toG s.toWord * gs o.toSym := by
+  obtain ⟨os, bs⟩ := s
+  unfold Reduced.fill
+  rcases hx : extractLast o.fills bs with _ | ⟨x, l'⟩
+  · have hall := extractLast_none _ _ hx
+    simp only [toG_toWord, PO_append, PO_single]
+    have hc := commute_PB bs o hall
+    rw [mul_assoc, mul_assoc, hc]
+  · obtain ⟨l1, l2, hb, hl', hfx, hl2⟩ := extractLast_spec _ _ _ _ hx
+    subst hb
+    subst hl'
+    simp only [toG_toWord, PB_append, PB_cons]
+    have hc := commute_PB l2 o hl2
+    have hcancel := gs_cancel x o hfx
+    have h3 : PB l1 * (gs (.burger x) * PB l2) * gs o.toSym = PB l1 * PB l2 := by
+      calc PB l1 * (gs (.burger x) * PB l2) * gs o.toSym
+          = PB l1 * ((gs (.burger x) * PB l2) * gs o.toSym) := mul_assoc _ _ _
+        _ = PB l1 * (gs (.burger x) * (PB l2 * gs o.toSym)) := by rw [mul_assoc (gs (.burger x))]
+        _ = PB l1 * (gs (.burger x) * (gs o.toSym * PB l2)) := by rw [hc]
+        _ = PB l1 * ((gs (.burger x) * gs o.toSym) * PB l2) := by
+          rw [← mul_assoc (gs (.burger x)) (gs o.toSym) (PB l2)]
+        _ = PB l1 * PB l2 := by rw [hcancel, one_mul]
+    rw [mul_assoc (PO os), h3]
+
+lemma toG_step (s : Reduced) (x : Sym) : toG (s.step x).toWord = toG s.toWord * gs x := by
+  cases x with
+  | burger b =>
+    obtain ⟨os, bs⟩ := s
+    simp only [Reduced.step, toG_toWord, PB_append, PB_single, mul_assoc]
+  | order b => exact toG_fill s (.ord b)
+  | flex => exact toG_fill s .flex
+
+lemma toG_foldl (w : List Sym) : ∀ s : Reduced,
+    toG (w.foldl Reduced.step s).toWord = toG s.toWord * toG w := by
+  induction w with
+  | nil => intro s; simp [toG_nil]
+  | cons x w ih =>
+    intro s
+    simp only [List.foldl_cons]
+    rw [ih, toG_step]
+    have : toG (x :: w) = toG [x] * toG w := toG_append [x] w
+    rw [this]
+    simp [gs, mul_assoc]
+
+theorem toG_reduce (w : List Sym) : toG (reduce w).toWord = toG w := by
+  unfold reduce
+  rw [toG_foldl]
+  simp [Reduced.empty, Reduced.toWord, toG_nil]
+
+lemma foldl_ord (os : List Demand) : ∀ s : Reduced, s.burgers = [] →
+    (os.map Demand.toSym).foldl Reduced.step s = ⟨s.orders ++ os, []⟩ := by
+  induction os with
+  | nil =>
+    intro s hs
+    obtain ⟨so, sb⟩ := s
+    simp at hs
+    subst hs
+    simp
+  | cons o os ih =>
+    intro s hs
+    obtain ⟨so, sb⟩ := s
+    simp at hs
+    subst hs
+    have : Reduced.step ⟨so, []⟩ o.toSym = ⟨so ++ [o], []⟩ := by
+      cases o <;> simp [Reduced.step, Reduced.fill, extractLast, Demand.toSym]
+    simp only [List.map_cons, List.foldl_cons, this]
+    rw [ih _ rfl]
+    simp
+
+lemma foldl_burg (bs : List Burger) : ∀ s : Reduced,
+    (bs.map Sym.burger).foldl Reduced.step s = ⟨s.orders, s.burgers ++ bs⟩ := by
+  induction bs with
+  | nil => intro s; simp
+  | cons b bs ih =>
+    intro s
+    obtain ⟨so, sb⟩ := s
+    simp only [List.map_cons, List.foldl_cons, Reduced.step]
+    rw [ih]
+    simp
+
+theorem reduce_toWord (r : Reduced) : reduce r.toWord = r := by
+  obtain ⟨os, bs⟩ := r
+  simp only [reduce, Reduced.toWord, List.foldl_append]
+  rw [foldl_ord os Reduced.empty rfl, foldl_burg]
+  simp [Reduced.empty]
+
+lemma toG_toWord_inj {r r' : Reduced} (h : toG r.toWord = toG r'.toWord) : r = r' := by
+  have h1 : conGen Rel (FreeMonoid.ofList r.toWord) (FreeMonoid.ofList r'.toWord) :=
+    PresentedMonoid.mk_eq_mk_iff.1 h
+  have := reduce_eq_of_conGen h1
+  simpa [reduce_toWord] using this
+
+/-! ## Reduced words -/
+
+lemma isReduced_cons (x : Sym) (l : List Sym) :
+    IsReducedWord (x :: l) ↔ (x.isBurger = true → ∀ y ∈ l, y.isBurger = true) ∧
+      IsReducedWord l := by
+  constructor
+  · intro h
+    refine ⟨fun hx y hy => ?_, fun i j hi hj hij hbi => ?_⟩
+    · obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hy
+      exact h 0 (j+1) (by simp) (by simpa using hj) (by omega) (by simpa using hx)
+    · exact h (i+1) (j+1) (by simpa using hi) (by simpa using hj) (by omega)
+        (by simpa using hbi)
+  · rintro ⟨h1, h2⟩ i j hi hj hij hbi
+    cases i with
+    | zero =>
+      cases j with
+      | zero => omega
+      | succ j =>
+        simp only [List.getElem_cons_succ]
+        exact h1 (by simpa using hbi) _ (List.getElem_mem _)
+    | succ i =>
+      cases j with
+      | zero => omega
+      | succ j =>
+        simpa using h2 i j (by simpa using hi) (by simpa using hj) (by omega)
+          (by simpa using hbi)
+
+lemma isReduced_nil : IsReducedWord [] := fun i j hi => by simp at hi
+
+lemma isReduced_toWord (r : Reduced) : IsReducedWord r.toWord := by
+  obtain ⟨os, bs⟩ := r
+  induction os with
+  | nil =>
+    induction bs with
+    | nil => exact isReduced_nil
+    | cons b bs ih =>
+      have e : Reduced.toWord ⟨[], b :: bs⟩ = Sym.burger b :: Reduced.toWord ⟨[], bs⟩ := by
+        simp [Reduced.toWord]
+      rw [e, isReduced_cons]
+      refine ⟨fun _ y hy => ?_, ih⟩
+      simp [Reduced.toWord] at hy
+      obtain ⟨b', _, rfl⟩ := hy
+      rfl
+  | cons o os ih =>
+    have e : Reduced.toWord ⟨o :: os, bs⟩ = o.toSym :: Reduced.toWord ⟨os, bs⟩ := by
+      simp [Reduced.toWord]
+    rw [e, isReduced_cons]
+    exact ⟨by cases o <;> simp [Demand.toSym, Sym.isBurger], ih⟩
+
+lemma exists_of_reduced : ∀ w : List Sym, IsReducedWord w → ∃ r : Reduced, r.toWord = w := by
+  intro w
+  induction w with
+  | nil => intro _; exact ⟨⟨[], []⟩, rfl⟩
+  | cons x l ih =>
+    intro h
+    rw [isReduced_cons] at h
+    obtain ⟨⟨os, bs⟩, hr⟩ := ih h.2
+    subst hr
+    cases x with
+    | burger b =>
+      have hall := h.1 rfl
+      cases os with
+      | nil => exact ⟨⟨[], b :: bs⟩, by simp [Reduced.toWord]⟩
+      | cons o os =>
+        exfalso
+        have hm : o.toSym ∈ Reduced.toWord ⟨o :: os, bs⟩ := by simp [Reduced.toWord]
+        have := hall _ hm
+        cases o <;> simp [Demand.toSym, Sym.isBurger] at this
+    | order b => exact ⟨⟨.ord b :: os, bs⟩, by simp [Reduced.toWord, Demand.toSym]⟩
+    | flex => exact ⟨⟨.flex :: os, bs⟩, by simp [Reduced.toWord, Demand.toSym]⟩
+
+theorem isReducedWord_iff (w : List Sym) : IsReducedWord w ↔ ∃ r : Reduced, r.toWord = w :=
+  ⟨exists_of_reduced w, fun ⟨r, hr⟩ => hr ▸ isReduced_toWord r⟩
+
+theorem existsUnique_reducedWord (w : List Sym) :
+    ∃! v : List Sym, IsReducedWord v ∧ toG v = toG w := by
+  refine ⟨(reduce w).toWord, ⟨isReduced_toWord _, toG_reduce w⟩, ?_⟩
+  rintro v ⟨hv, hg⟩
+  obtain ⟨r, rfl⟩ := (isReducedWord_iff v).1 hv
+  have : r = reduce w := toG_toWord_inj (hg.trans (toG_reduce w).symm)
+  rw [this]
+
+theorem bijective_toG_toWord : Function.Bijective (fun r : Reduced => toG r.toWord) := by
+  refine ⟨fun r r' h => toG_toWord_inj h, fun g => ?_⟩
+  obtain ⟨a, rfl⟩ := PresentedMonoid.surjective_mk (rels := Rel) g
+  refine ⟨reduce (FreeMonoid.toList a), ?_⟩
+  show toG _ = _
+  rw [toG_reduce]
+  rfl
+
+/-! ## U1 -/
+
+lemma toG_stepLeft (x : Sym) (r : Reduced) :
+    toG (Reduced.stepLeft x r).toWord = gs x * toG r.toWord := by
+  obtain ⟨os, bs⟩ := r
+  cases x with
+  | order b => simp [Reduced.stepLeft, toG_toWord, PO_cons, mul_assoc, Demand.toSym]
+  | flex => simp [Reduced.stepLeft, toG_toWord, PO_cons, mul_assoc, Demand.toSym]
+  | burger b =>
+    rcases hx : extractFirst (fun o : Demand => o.fills b) os with _ | ⟨o, os'⟩
+    · have hall := extractFirst_none _ _ hx
+      simp only [Reduced.stepLeft, hx]
+      rw [toG_toWord, toG_toWord, PB_cons]
+      have hc := commute_PO os b hall
+      simp only [← mul_assoc, hc]
+    · obtain ⟨l1, l2, hb, hl', hfx, hl1⟩ := extractFirst_spec _ _ _ _ hx
+      subst hb
+      subst hl'
+      simp only [Reduced.stepLeft, hx]
+      rw [toG_toWord, toG_toWord, PO_append, PO_append, PO_cons]
+      have hc := commute_PO l1 b hl1
+      have hcancel := gs_cancel b o hfx
+      have h3 : gs (.burger b) * (PO l1 * (gs o.toSym * PO l2)) = PO l1 * PO l2 := by
+        calc gs (.burger b) * (PO l1 * (gs o.toSym * PO l2))
+            = (gs (.burger b) * PO l1) * (gs o.toSym * PO l2) := (mul_assoc _ _ _).symm
+          _ = (PO l1 * gs (.burger b)) * (gs o.toSym * PO l2) := by rw [hc]
+          _ = PO l1 * (gs (.burger b) * (gs o.toSym * PO l2)) := mul_assoc _ _ _
+          _ = PO l1 * ((gs (.burger b) * gs o.toSym) * PO l2) := by
+            rw [← mul_assoc (gs (.burger b)) (gs o.toSym) (PO l2)]
+          _ = PO l1 * PO l2 := by rw [hcancel, one_mul]
+      rw [← mul_assoc (gs (.burger b)), h3]
+
+lemma stepLeft_reduce (x : Sym) (w : List Sym) :
+    Reduced.stepLeft x (reduce w) = reduce (x :: w) := by
+  apply toG_toWord_inj
+  rw [toG_stepLeft, toG_reduce, toG_reduce]
+  exact (toG_append [x] w).symm
+
+theorem reduceRight_eq_reduce (w : List Sym) : reduceRight w = reduce w := by
+  induction w with
+  | nil => rfl
+  | cons x w ih =>
+    have : reduceRight (x :: w) = Reduced.stepLeft x (reduceRight w) := rfl
+    rw [this, ih, stepLeft_reduce]
+
+lemma fill_orders (s : Reduced) (o : Demand) : s.orders <+: (s.fill o).orders := by
+  obtain ⟨os, bs⟩ := s
+  unfold Reduced.fill
+  split <;> simp
+
+lemma step_orders (s : Reduced) (x : Sym) : s.orders <+: (s.step x).orders := by
+  cases x with
+  | burger b => simp [Reduced.step]
+  | order b => exact fill_orders s (.ord b)
+  | flex => exact fill_orders s .flex
+
+theorem orders_prefix_reduce_append (w v : List Sym) :
+    (reduce w).orders <+: (reduce (w ++ v)).orders := by
+  have : ∀ (v : List Sym) (s : Reduced), s.orders <+: (v.foldl Reduced.step s).orders := by
+    intro v
+    induction v with
+    | nil => intro s; exact List.prefix_refl _
+    | cons x v ih => intro s; exact (step_orders s x).trans (ih _)
+  unfold reduce
+  rw [List.foldl_append]
+  exact this _ _
+
+lemma stepLeft_burgers (x : Sym) (r : Reduced) : r.burgers <:+ (Reduced.stepLeft x r).burgers := by
+  obtain ⟨os, bs⟩ := r
+  cases x with
+  | order b => simp [Reduced.stepLeft]
+  | flex => simp [Reduced.stepLeft]
+  | burger b =>
+    simp only [Reduced.stepLeft]
+    split <;> simp
+
+theorem burgers_suffix_reduce_append (w v : List Sym) :
+    (reduce v).burgers <:+ (reduce (w ++ v)).burgers := by
+  rw [← reduceRight_eq_reduce, ← reduceRight_eq_reduce]
+  unfold reduceRight
+  rw [List.foldr_append]
+  generalize List.foldr Reduced.stepLeft Reduced.empty v = r
+  induction w with
+  | nil => exact List.suffix_refl _
+  | cons x w ih => exact ih.trans (stepLeft_burgers x _)
+
+
+/-! ## U2: matches -/
+
+theorem isMatch_unique (X : Seq) {m n n' : ℤ} (h : IsMatch X m n) (h' : IsMatch X m n') :
+    n = n' := by
+  obtain ⟨hmn, b, hb, hn, hmin⟩ := h
+  obtain ⟨hmn', b', hb', hn', hmin'⟩ := h'
+  have : b = b' := by rw [hb] at hb'; exact Sym.burger.inj hb'
+  subst this
+  rcases lt_trichotomy n n' with hlt | rfl | hgt
+  · exact absurd (hmin' n hmn hlt) hn
+  · rfl
+  · exact absurd (hmin n' hmn' hgt) hn'
+
+lemma extractLast_eq_none {α : Type*} (P : α → Bool) :
+    ∀ l : List α, (∀ y ∈ l, P y = false) → extractLast P l = none
+  | [], _ => rfl
+  | a :: l, h => by
+    have h1 : extractLast P l = none :=
+      extractLast_eq_none P l (fun y hy => h y (by simp [hy]))
+    have h2 : P a = false := h a (by simp)
+    simp [extractLast, h1, h2]
+
+lemma fill_cases (r : Reduced) (o : Demand) :
+    (r.fill o = ⟨r.orders ++ [o], r.burgers⟩ ∧ ∀ y ∈ r.burgers, o.fills y = false) ∨
+    ∃ y l1 l2, r.burgers = l1 ++ y :: l2 ∧ r.fill o = ⟨r.orders, l1 ++ l2⟩ ∧
+      o.fills y = true ∧ ∀ z ∈ l2, o.fills z = false := by
+  obtain ⟨os, bs⟩ := r
+  unfold Reduced.fill
+  rcases hx : extractLast o.fills bs with _ | ⟨y, l'⟩
+  · left
+    exact ⟨by simp, extractLast_none _ _ hx⟩
+  · right
+    obtain ⟨l1, l2, hb, hl', hfx, hl2⟩ := extractLast_spec _ _ _ _ hx
+    exact ⟨y, l1, l2, hb, by simp [hl'], hfx, hl2⟩
+
+lemma step_toSym (r : Reduced) (o : Demand) : r.step o.toSym = r.fill o := by
+  cases o <;> rfl
+
+lemma lemC (b : Burger) (r : Reduced) (x : Sym) (hg : ∀ d ∈ r.orders, d.fills b = false)
+    (hng : ¬ ∀ d ∈ (r.step x).orders, d.fills b = false) :
+    ∃ o : Demand, x = o.toSym ∧ o.fills b = true ∧
+      r.step x = ⟨r.orders ++ [o], r.burgers⟩ ∧ ∀ y ∈ r.burgers, o.fills y = false := by
+  have key : ∀ o : Demand, x = o.toSym → ∃ o : Demand, x = o.toSym ∧ o.fills b = true ∧
+      r.step x = ⟨r.orders ++ [o], r.burgers⟩ ∧ ∀ y ∈ r.burgers, o.fills y = false := by
+    intro o ho
+    subst ho
+    rw [step_toSym] at hng ⊢
+    rcases fill_cases r o with ⟨h1, h2⟩ | ⟨y, l1, l2, hb, h1, h3, h4⟩
+    · rw [h1] at hng
+      refine ⟨o, rfl, ?_, h1, h2⟩
+      by_contra hne
+      apply hng
+      intro d hd
+      rcases List.mem_append.1 hd with hd | hd
+      · exact hg d hd
+      · simp at hd
+        subst hd
+        simpa using hne
+    · rw [h1] at hng
+      exact absurd hg hng
+  cases x with
+  | burger b' =>
+    exfalso
+    apply hng
+    simpa [Reduced.step] using hg
+  | order c => exact key (.ord c) rfl
+  | flex => exact key .flex rfl
+
+def segN (X : Seq) (a : ℤ) (k : ℕ) : List Sym := (List.range k).map fun i => X (a + i)
+
+lemma segN_succ_right (X : Seq) (a : ℤ) (k : ℕ) : segN X a (k+1) = segN X a k ++ [X (a + k)] := by
+  simp [segN, List.range_succ]
+
+lemma segN_succ_left (X : Seq) (a : ℤ) (k : ℕ) : segN X a (k+1) = X a :: segN X (a+1) k := by
+  induction k with
+  | zero => simp [segN]
+  | succ k ih =>
+    rw [segN_succ_right, ih, segN_succ_right X (a+1) k]
+    have : a + 1 + (k:ℤ) = a + ((k+1 : ℕ) : ℤ) := by push_cast; ring
+    rw [this]
+    rfl
+
+lemma reduce_snoc (l : List Sym) (x : Sym) : reduce (l ++ [x]) = (reduce l).step x := by
+  simp [reduce, List.foldl_append]
+
+lemma reduce_cons_burger (b : Burger) (l : List Sym) :
+    reduce (Sym.burger b :: l) = Reduced.stepLeft (.burger b) (reduce l) :=
+  (stepLeft_reduce _ _).symm
+
+lemma extractFirst_eq_none {α : Type*} (P : α → Bool) :
+    ∀ l : List α, (∀ y ∈ l, P y = false) → extractFirst P l = none
+  | [], _ => rfl
+  | a :: l, h => by
+    have h1 : extractFirst P l = none :=
+      extractFirst_eq_none P l (fun y hy => h y (by simp [hy]))
+    have h2 : P a = false := h a (by simp)
+    simp [extractFirst, h1, h2]
+
+lemma mem_stepLeft_burger (b : Burger) (r : Reduced) :
+    b ∈ (Reduced.stepLeft (.burger b) r).burgers ↔
+      ((∀ d ∈ r.orders, d.fills b = false) ∨ b ∈ r.burgers) := by
+  obtain ⟨os, bs⟩ := r
+  simp only [Reduced.stepLeft]
+  rcases hx : extractFirst (fun o : Demand => o.fills b) os with _ | ⟨o, os'⟩
+  · have := extractFirst_none _ _ hx
+    simp only [List.mem_cons, true_or, true_iff]
+    exact Or.inl this
+  · obtain ⟨l1, l2, hb, hl', hfx, hl1⟩ := extractFirst_spec _ _ _ _ hx
+    simp only
+    constructor
+    · intro h; exact Or.inr h
+    · rintro (h | h)
+      · exfalso
+        have := h o (by rw [hb]; simp)
+        rw [hfx] at this
+        exact absurd this (by simp)
+      · exact h
+
+section K
+variable (X : Seq) (a : ℤ) (b : Burger)
+
+def rr (j : ℕ) : Reduced := reduce (segN X a j)
+
+lemma rr_zero : rr X a 0 = Reduced.empty := rfl
+
+lemma rr_succ (j : ℕ) : rr X a (j+1) = (rr X a j).step (X (a + j)) := by
+  unfold rr
+  rw [segN_succ_right, reduce_snoc]
+
+lemma good_succ (j : ℕ) (h : ∀ d ∈ (rr X a (j+1)).orders, d.fills b = false) :
+    ∀ d ∈ (rr X a j).orders, d.fills b = false := by
+  intro d hd
+  rw [rr_succ] at h
+  obtain ⟨l, hl⟩ := step_orders (rr X a j) (X (a + j))
+  exact h d (by rw [← hl]; simp [hd])
+
+lemma good_le (k : ℕ) (h : ∀ d ∈ (rr X a k).orders, d.fills b = false) :
+    ∀ j, j ≤ k → ∀ d ∈ (rr X a j).orders, d.fills b = false := by
+  induction k with
+  | zero => intro j hj; obtain rfl : j = 0 := by omega
+            exact h
+  | succ k ih =>
+    intro j hj
+    rcases Nat.lt_or_ge j (k+1) with hlt | hge
+    · exact ih (good_succ X a b k h) j (by omega)
+    · obtain rfl : j = k + 1 := by omega
+      exact h
+
+lemma good_zero : ∀ d ∈ (rr X a 0).orders, d.fills b = false := by
+  intro d hd; simp [rr_zero, Reduced.empty] at hd
+
+lemma mem_R (j : ℕ) :
+    b ∈ (reduce (Sym.burger b :: segN X a j)).burgers ↔
+      ((∀ d ∈ (rr X a j).orders, d.fills b = false) ∨ b ∈ (rr X a j).burgers) := by
+  rw [reduce_cons_burger]
+  exact mem_stepLeft_burger b _
+
+lemma lemA (k : ℕ)
+    (H : ∀ j, j ≤ k → ((∀ d ∈ (rr X a j).orders, d.fills b = false) ∨ b ∈ (rr X a j).burgers)) :
+    ∀ d ∈ (rr X a k).orders, d.fills b = false := by
+  induction k with
+  | zero => exact good_zero X a b
+  | succ k ih =>
+    have hk := ih (fun j hj => H j (by omega))
+    by_contra hng
+    obtain ⟨o, ho, hfb, hst, hy⟩ := lemC b (rr X a k) (X (a + k)) hk (by rw [← rr_succ]; exact hng)
+    rcases H (k+1) le_rfl with h | h
+    · exact hng h
+    · rw [rr_succ, hst] at h
+      exact absurd (hy b h) (by rw [hfb]; simp)
+
+lemma lemK (k : ℕ) :
+    (b ∉ (reduce (Sym.burger b :: segN X a (k+1))).burgers ∧
+      ∀ j : ℕ, 1 ≤ j → j ≤ k → b ∈ (reduce (Sym.burger b :: segN X a j)).burgers) ↔
+    ∃ o : Demand, X (a + k) = o.toSym ∧ o.fills b = true ∧
+      (∀ d ∈ (rr X a k).orders, d.fills b = false) ∧
+      ∀ y ∈ (rr X a k).burgers, o.fills y = false := by
+  constructor
+  · rintro ⟨hn, hall⟩
+    have hG : ∀ d ∈ (rr X a k).orders, d.fills b = false := by
+      apply lemA
+      intro j hj
+      rcases Nat.eq_zero_or_pos j with rfl | hpos
+      · exact Or.inl (good_zero X a b)
+      · exact (mem_R X a b j).1 (hall j hpos hj)
+    rw [mem_R, not_or] at hn
+    obtain ⟨hng, hnb⟩ := hn
+    obtain ⟨o, ho, hfb, hst, hy⟩ := lemC b (rr X a k) (X (a + k)) hG
+      (by rw [← rr_succ]; intro h; exact hng h)
+    exact ⟨o, ho, hfb, hG, hy⟩
+  · rintro ⟨o, ho, hfb, hG, hB⟩
+    have hst : rr X a (k+1) = ⟨(rr X a k).orders ++ [o], (rr X a k).burgers⟩ := by
+      rw [rr_succ, ho, step_toSym]
+      rcases fill_cases (rr X a k) o with ⟨h1, h2⟩ | ⟨y, l1, l2, hb, h1, h3, h4⟩
+      · exact h1
+      · exfalso
+        have := hB y (by rw [hb]; simp)
+        rw [h3] at this
+        exact absurd this (by simp)
+    refine ⟨?_, ?_⟩
+    · rw [mem_R, hst, not_or]
+      refine ⟨fun h => ?_, fun h => ?_⟩
+      · have := h o (by simp)
+        rw [hfb] at this; exact absurd this (by simp)
+      · have := hB b h
+        rw [hfb] at this; exact absurd this (by simp)
+    · intro j hj1 hjk
+      rw [mem_R]
+      exact Or.inl (good_le X a b k hG j hjk)
+
+end K
+
+lemma window_succ (X : Seq) (m : ℤ) (k : ℕ) :
+    window X m (m + k) = reduce (X m :: segN X (m+1) k) := by
+  unfold window segment
+  have : (m + (k:ℤ) - m + 1).toNat = k + 1 := by omega
+  rw [this]
+  exact congrArg reduce (segN_succ_left X m k)
+
+lemma window_succ' (X : Seq) (m : ℤ) (k : ℕ) :
+    window X (m+1) (m + k) = rr X (m+1) k := by
+  unfold window segment rr segN
+  have : (m + (k:ℤ) - (m+1) + 1).toNat = k := by omega
+  rw [this]
+
+lemma isMatch_iff_bo (X : Seq) (m : ℤ) (k : ℕ) :
+    IsMatch X m (m + ((k:ℤ)+1)) ↔ ∃ (b : Burger) (o : Demand), X m = .burger b ∧
+      X (m + ((k:ℤ)+1)) = o.toSym ∧ o.fills b = true ∧
+      (∀ d ∈ (window X (m+1) (m + k)).orders, d.fills b = false) ∧
+      ∀ y ∈ (window X (m+1) (m + k)).burgers, o.fills y = false := by
+  rw [window_succ']
+  have e1 : m + ((k:ℤ)+1) = m + ((k+1 : ℕ) : ℤ) := by push_cast; ring
+  have e2 : m + 1 + (k:ℤ) = m + ((k:ℤ)+1) := by ring
+  constructor
+  · rintro ⟨hlt, b, hb, hn, hmin⟩
+    rw [e1, window_succ, hb] at hn
+    have hall : ∀ j : ℕ, 1 ≤ j → j ≤ k →
+        b ∈ (reduce (Sym.burger b :: segN X (m+1) j)).burgers := by
+      intro j hj1 hjk
+      have := hmin (m + j) (by omega) (by omega)
+      rw [window_succ, hb] at this
+      exact this
+    obtain ⟨o, ho, hfb, hG, hB⟩ := (lemK X (m+1) b k).1 ⟨hn, hall⟩
+    refine ⟨b, o, hb, ?_, hfb, hG, hB⟩
+    rw [← e2]; exact ho
+  · rintro ⟨b, o, hb, hXn, hfb, hG, hB⟩
+    obtain ⟨hn, hall⟩ := (lemK X (m+1) b k).2 ⟨o, by rw [e2]; exact hXn, hfb, hG, hB⟩
+    refine ⟨by omega, b, hb, ?_, ?_⟩
+    · rw [e1, window_succ, hb]; exact hn
+    · intro n' h1 h2
+      have e3 : n' = m + (((n' - m).toNat : ℕ) : ℤ) := by omega
+      rw [e3, window_succ, hb]
+      exact hall _ (by omega) (by omega)
+
+lemma mem_toWord (r : Reduced) (s : Sym) :
+    s ∈ r.toWord ↔ (∃ d ∈ r.orders, d.toSym = s) ∨ ∃ y ∈ r.burgers, Sym.burger y = s := by
+  simp [Reduced.toWord]
+
+lemma ord_ok (d : Demand) (b : Burger) (h : d.fills b = false) : d.toSym = .order b.swap := by
+  cases d with
+  | flex => cases b <;> simp_all [Demand.fills, Demand.toSym, Burger.swap]
+  | ord c => cases c <;> cases b <;> simp_all [Demand.fills, Demand.toSym, Burger.swap]
+
+lemma ord_back (d : Demand) (b : Burger) (h : d.toSym = .order b.swap) : d.fills b = false := by
+  cases d with
+  | flex => cases b <;> simp_all [Demand.fills, Demand.toSym, Burger.swap]
+  | ord c => cases c <;> cases b <;> simp_all [Demand.fills, Demand.toSym, Burger.swap]
+
+lemma toSym_ne_burger (d : Demand) (y : Burger) : d.toSym ≠ .burger y := by
+  cases d <;> simp [Demand.toSym]
+
+lemma bur_ok (c y : Burger) (h : (Demand.ord c).fills y = false) : y = c.swap := by
+  cases c <;> cases y <;> simp_all [Demand.fills, Burger.swap]
+
+lemma bur_back (c y : Burger) (h : y = c.swap) : (Demand.ord c).fills y = false := by
+  cases c <;> cases y <;> simp_all [Demand.fills, Burger.swap]
+
+lemma flex_fills (y : Burger) : Demand.flex.fills y = true := rfl
+
+theorem isMatch_iff_cases (X : Seq) (m n : ℤ) :
+    IsMatch X m n ↔ m < n ∧
+      ((X m = .burger .H ∧ X n = .order .H ∧
+          ∀ s ∈ (window X (m + 1) (n - 1)).toWord, s = .burger .C ∨ s = .order .C) ∨
+        (X m = .burger .C ∧ X n = .order .C ∧
+          ∀ s ∈ (window X (m + 1) (n - 1)).toWord, s = .burger .H ∨ s = .order .H) ∨
+        (X m = .burger .H ∧ X n = .flex ∧
+          ∀ s ∈ (window X (m + 1) (n - 1)).toWord, s = .order .C) ∨
+        (X m = .burger .C ∧ X n = .flex ∧
+          ∀ s ∈ (window X (m + 1) (n - 1)).toWord, s = .order .H)) := by
+  constructor
+  · intro h
+    have hmn := h.1
+    obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = m + ((k:ℤ)+1) := ⟨(n - m - 1).toNat, by omega⟩
+    refine ⟨hmn, ?_⟩
+    have e : m + ((k:ℤ)+1) - 1 = m + k := by ring
+    rw [e]
+    obtain ⟨b, o, hb, hXn, hfb, hG, hB⟩ := (isMatch_iff_bo X m k).1 h
+    rw [hb, hXn]
+    cases b with
+    | C =>
+      cases o with
+      | ord c =>
+        cases c with
+        | C =>
+          refine Or.inr (Or.inl ⟨rfl, rfl, fun s hs => ?_⟩)
+          rcases (mem_toWord _ _).1 hs with ⟨d, hd, rfl⟩ | ⟨y, hy, rfl⟩
+          · right; simpa [Burger.swap] using ord_ok d _ (hG d hd)
+          · left
+            have := bur_ok _ _ (hB y hy)
+            subst this
+            simp [Burger.swap]
+        | H => simp [Demand.fills] at hfb
+      | flex =>
+        refine Or.inr (Or.inr (Or.inr ⟨rfl, rfl, fun s hs => ?_⟩))
+        rcases (mem_toWord _ _).1 hs with ⟨d, hd, rfl⟩ | ⟨y, hy, rfl⟩
+        · simpa [Burger.swap] using ord_ok d _ (hG d hd)
+        · have := hB y hy
+          simp [Demand.fills] at this
+    | H =>
+      cases o with
+      | ord c =>
+        cases c with
+        | C => simp [Demand.fills] at hfb
+        | H =>
+          refine Or.inl ⟨rfl, rfl, fun s hs => ?_⟩
+          rcases (mem_toWord _ _).1 hs with ⟨d, hd, rfl⟩ | ⟨y, hy, rfl⟩
+          · right; simpa [Burger.swap] using ord_ok d _ (hG d hd)
+          · left
+            have := bur_ok _ _ (hB y hy)
+            subst this
+            simp [Burger.swap]
+      | flex =>
+        refine Or.inr (Or.inr (Or.inl ⟨rfl, rfl, fun s hs => ?_⟩))
+        rcases (mem_toWord _ _).1 hs with ⟨d, hd, rfl⟩ | ⟨y, hy, rfl⟩
+        · simpa [Burger.swap] using ord_ok d _ (hG d hd)
+        · have := hB y hy
+          simp [Demand.fills] at this
+  · rintro ⟨hmn, h⟩
+    obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = m + ((k:ℤ)+1) := ⟨(n - m - 1).toNat, by omega⟩
+    have e : m + ((k:ℤ)+1) - 1 = m + k := by ring
+    rw [e] at h
+    apply (isMatch_iff_bo X m k).2
+    rcases h with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
+    · refine ⟨.H, .ord .H, h1, h2, rfl, fun d hd => ord_back d _ ?_, fun y hy => bur_back _ _ ?_⟩
+      · rcases h3 _ ((mem_toWord _ _).2 (Or.inl ⟨d, hd, rfl⟩)) with h | h
+        · exact absurd h (toSym_ne_burger _ _)
+        · simpa [Burger.swap] using h
+      · have := h3 _ ((mem_toWord _ _).2 (Or.inr ⟨y, hy, rfl⟩))
+        simp at this
+        subst this
+        simp [Burger.swap]
+    · refine ⟨.C, .ord .C, h1, h2, rfl, fun d hd => ord_back d _ ?_, fun y hy => bur_back _ _ ?_⟩
+      · rcases h3 _ ((mem_toWord _ _).2 (Or.inl ⟨d, hd, rfl⟩)) with h | h
+        · exact absurd h (toSym_ne_burger _ _)
+        · simpa [Burger.swap] using h
+      · have := h3 _ ((mem_toWord _ _).2 (Or.inr ⟨y, hy, rfl⟩))
+        simp at this
+        subst this
+        simp [Burger.swap]
+    · refine ⟨.H, .flex, h1, h2, rfl, fun d hd => ord_back d _ ?_, fun y hy => ?_⟩
+      · simpa [Burger.swap] using h3 _ ((mem_toWord _ _).2 (Or.inl ⟨d, hd, rfl⟩))
+      · have := h3 _ ((mem_toWord _ _).2 (Or.inr ⟨y, hy, rfl⟩))
+        simp at this
+    · refine ⟨.C, .flex, h1, h2, rfl, fun d hd => ord_back d _ ?_, fun y hy => ?_⟩
+      · simpa [Burger.swap] using h3 _ ((mem_toWord _ _).2 (Or.inl ⟨d, hd, rfl⟩))
+      · have := h3 _ ((mem_toWord _ _).2 (Or.inr ⟨y, hy, rfl⟩))
+        simp at this
+
+
+/-! ## `matchRun` versus `reduce` -/
+
+def toR (s : MState) : Reduced := ⟨s.orders.map Prod.snd, s.stack.map Prod.snd⟩
+
+lemma extractLast_map {α β : Type*} (f : α → β) (P : β → Bool) (l : List α) :
+    extractLast P (l.map f) =
+      (extractLast (fun a => P (f a)) l).map (fun p => (f p.1, p.2.map f)) := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    rcases h : extractLast (fun a => P (f a)) l with _ | ⟨x, l'⟩
+    · simp [extractLast, ih, h]
+    · simp [extractLast, ih, h]
+
+lemma toR_fill (s : MState) (i : ℕ) (o : Demand) : toR (s.fill i o) = (toR s).fill o := by
+  obtain ⟨os, st, pr⟩ := s
+  have e := extractLast_map Prod.snd o.fills st
+  rcases h : extractLast (fun q : ℕ × Burger => o.fills q.2) st with _ | ⟨⟨j, b⟩, st'⟩
+  · rw [h] at e
+    simp [toR, Reduced.fill, MState.fill, h, e]
+  · rw [h] at e
+    simp [toR, Reduced.fill, MState.fill, h, e]
+
+lemma stepM_order (s : MState) (N : ℕ) (o : Demand) : s.step (o.toSym, N) = s.fill N o := by
+  cases o <;> rfl
+
+lemma toR_step (s : MState) (x : Sym) (i : ℕ) : toR (s.step (x, i)) = (toR s).step x := by
+  cases x with
+  | burger b => simp [MState.step, toR, Reduced.step]
+  | order b => exact toR_fill s i (.ord b)
+  | flex => exact toR_fill s i .flex
+
+lemma toR_run (w : List Sym) : ∀ (off : ℕ) (s : MState),
+    toR ((w.zipIdx off).foldl MState.step s) = w.foldl Reduced.step (toR s) := by
+  induction w with
+  | nil => intro off s; rfl
+  | cons x w ih =>
+    intro off s
+    simp only [List.zipIdx_cons, List.foldl_cons]
+    rw [ih, toR_step]
+
+lemma toR_matchRun (w : List Sym) : toR (matchRun w) = reduce w := by
+  unfold matchRun reduce
+  exact toR_run w 0 MState.init
+
+lemma zipIdx_snoc (x : Sym) : ∀ (w : List Sym) (n : ℕ),
+    (w ++ [x]).zipIdx n = w.zipIdx n ++ [(x, n + w.length)]
+  | [], n => by simp
+  | a :: w, n => by
+    simp only [List.cons_append, List.zipIdx_cons, zipIdx_snoc x w (n+1), List.length_cons]
+    rw [show n + 1 + w.length = n + (w.length + 1) by omega]
+
+lemma matchRun_snoc (w : List Sym) (x : Sym) :
+    matchRun (w ++ [x]) = MState.step (matchRun w) (x, w.length) := by
+  unfold matchRun
+  rw [zipIdx_snoc, List.foldl_append]
+  simp
+
+lemma fillM_cases (s : MState) (N : ℕ) (o : Demand) :
+    (s.fill N o = ⟨s.orders ++ [(N, o)], s.stack, s.pairs⟩ ∧
+      ∀ q ∈ s.stack, o.fills q.2 = false) ∨
+    ∃ j b l1 l2, s.stack = l1 ++ (j, b) :: l2 ∧
+      s.fill N o = ⟨s.orders, l1 ++ l2, s.pairs ++ [(j, N)]⟩ ∧
+      o.fills b = true ∧ ∀ q ∈ l2, o.fills q.2 = false := by
+  obtain ⟨os, st, pr⟩ := s
+  unfold MState.fill
+  rcases hx : extractLast (fun q : ℕ × Burger => o.fills q.2) st with _ | ⟨⟨j, b⟩, st'⟩
+  · left; exact ⟨rfl, extractLast_none _ _ hx⟩
+  · right
+    obtain ⟨l1, l2, hb, hl', hfx, hl2⟩ := extractLast_spec _ _ _ _ hx
+    exact ⟨j, b, l1, l2, hb, by simp [hl'], hfx, hl2⟩
+
+def Bd (s : MState) (off : ℕ) : Prop :=
+  (∀ pr ∈ s.pairs, pr.1 < off ∧ pr.2 < off) ∧ (∀ q ∈ s.stack, q.1 < off) ∧
+    (∀ q ∈ s.orders, q.1 < off)
+
+lemma Bd_fill (s : MState) (N : ℕ) (o : Demand) (h : Bd s N) : Bd (s.fill N o) (N+1) := by
+  obtain ⟨h1, h2, h3⟩ := h
+  rcases fillM_cases s N o with ⟨e, -⟩ | ⟨j, b, l1, l2, hb, e, -, -⟩
+  · rw [e]
+    refine ⟨fun pr hpr => ?_, fun q hq => ?_, fun q hq => ?_⟩
+    · have := h1 pr hpr; exact ⟨by omega, by omega⟩
+    · have := h2 q hq; show q.1 < N + 1; omega
+    · have hq' : q ∈ s.orders ++ [(N, o)] := hq
+      rcases List.mem_append.1 hq' with hq' | hq'
+      · have := h3 q hq'; show q.1 < N + 1; omega
+      · simp at hq'; subst hq'; show N < N + 1; omega
+  · rw [e]
+    have hj : (j, b) ∈ s.stack := by rw [hb]; simp
+    refine ⟨fun pr hpr => ?_, fun q hq => ?_, fun q hq => ?_⟩
+    · have hpr' : pr ∈ s.pairs ++ [(j, N)] := hpr
+      rcases List.mem_append.1 hpr' with hpr' | hpr'
+      · have := h1 pr hpr'; exact ⟨by omega, by omega⟩
+      · simp at hpr'; subst hpr'
+        have := h2 _ hj
+        exact ⟨by simp at this ⊢; omega, by simp⟩
+    · have hq' : q ∈ l1 ++ l2 := hq
+      have : q ∈ s.stack := by
+        rw [hb]; rcases List.mem_append.1 hq' with h | h <;> simp [h]
+      have := h2 q this; show q.1 < N + 1; omega
+    · have := h3 q hq; show q.1 < N + 1; omega
+
+lemma Bd_step (s : MState) (x : Sym) (N : ℕ) (h : Bd s N) : Bd (s.step (x, N)) (N+1) := by
+  cases x with
+  | burger b =>
+    obtain ⟨h1, h2, h3⟩ := h
+    refine ⟨fun pr hpr => ?_, fun q hq => ?_, fun q hq => ?_⟩
+    · have := h1 pr hpr; exact ⟨by omega, by omega⟩
+    · have hq' : q ∈ s.stack ++ [(N, b)] := hq
+      rcases List.mem_append.1 hq' with hq' | hq'
+      · have := h2 q hq'; show q.1 < N + 1; omega
+      · simp at hq'; subst hq'; show N < N + 1; omega
+    · have := h3 q hq; show q.1 < N + 1; omega
+  | order b => exact Bd_fill s N (.ord b) h
+  | flex => exact Bd_fill s N .flex h
+
+lemma Bd_matchRun (w : List Sym) : Bd (matchRun w) w.length := by
+  induction w using List.reverseRecOn with
+  | nil => exact ⟨by simp [matchRun, MState.init], by simp [matchRun, MState.init],
+      by simp [matchRun, MState.init]⟩
+  | append_singleton w x ih =>
+    rw [matchRun_snoc]
+    simpa using Bd_step _ x _ ih
+
+lemma FinMatched_iff (w w' : List Sym) (new : List (ℕ × ℕ))
+    (h : (matchRun w').pairs = (matchRun w).pairs ++ new) (i : ℕ) :
+    FinMatched w' i ↔ FinMatched w i ∨ ∃ pr ∈ new, pr.1 = i ∨ pr.2 = i := by
+  unfold FinMatched FinMatch
+  rw [h]
+  constructor
+  · rintro ⟨j, hj | hj⟩
+    · rcases List.mem_append.1 hj with hj | hj
+      · exact Or.inl ⟨j, Or.inl hj⟩
+      · exact Or.inr ⟨(i, j), hj, Or.inl rfl⟩
+    · rcases List.mem_append.1 hj with hj | hj
+      · exact Or.inl ⟨j, Or.inr hj⟩
+      · exact Or.inr ⟨(j, i), hj, Or.inr rfl⟩
+  · rintro (⟨j, hj | hj⟩ | ⟨⟨a, c⟩, hpr, hpr' | hpr'⟩)
+    · exact ⟨j, Or.inl (List.mem_append_left _ hj)⟩
+    · exact ⟨j, Or.inr (List.mem_append_left _ hj)⟩
+    · simp only at hpr'; subst hpr'
+      exact ⟨c, Or.inl (List.mem_append_right _ hpr)⟩
+    · simp only at hpr'; subst hpr'
+      exact ⟨a, Or.inr (List.mem_append_right _ hpr)⟩
+
+lemma notFM_N (w : List Sym) : ¬ FinMatched w w.length := by
+  rintro ⟨j, hj | hj⟩
+  · exact absurd ((Bd_matchRun w).1 _ hj).1 (by simp)
+  · exact absurd ((Bd_matchRun w).1 _ hj).2 (by simp)
+
+open scoped Classical in
+def pO (w : List Sym) (q : Sym × ℕ) : Bool := !q.1.isBurger && decide (¬ FinMatched w q.2)
+open scoped Classical in
+def pB (w : List Sym) (q : Sym × ℕ) : Bool := q.1.isBurger && decide (¬ FinMatched w q.2)
+
+def UO (w : List Sym) : List (Sym × ℕ) := w.zipIdx.filter (pO w)
+def UB (w : List Sym) : List (Sym × ℕ) := w.zipIdx.filter (pB w)
+
+def fo (p : ℕ × Demand) : Sym × ℕ := (p.2.toSym, p.1)
+def fb (p : ℕ × Burger) : Sym × ℕ := (.burger p.2, p.1)
+
+lemma mem_zipIdx_lt {w : List Sym} {q : Sym × ℕ} (hq : q ∈ w.zipIdx) : q.2 < w.length := by
+  have := List.snd_lt_of_mem_zipIdx hq; simpa using this
+
+open scoped Classical in
+lemma filter_old (w w' : List Sym)
+    (hF : ∀ i, i < w.length → (FinMatched w' i ↔ FinMatched w i)) :
+    w.zipIdx.filter (pO w') = UO w ∧ w.zipIdx.filter (pB w') = UB w := by
+  constructor
+  · apply List.filter_congr
+    intro q hq
+    have h : decide (¬ FinMatched w' q.2) = decide (¬ FinMatched w q.2) := by
+      rw [Bool.eq_iff_iff]
+      simp only [decide_eq_true_eq]
+      exact not_congr (hF q.2 (mem_zipIdx_lt hq))
+    simp only [pO, h]
+  · apply List.filter_congr
+    intro q hq
+    have h : decide (¬ FinMatched w' q.2) = decide (¬ FinMatched w q.2) := by
+      rw [Bool.eq_iff_iff]
+      simp only [decide_eq_true_eq]
+      exact not_congr (hF q.2 (mem_zipIdx_lt hq))
+    simp only [pB, h]
+
+lemma isBurger_toSym (o : Demand) : o.toSym.isBurger = false := by cases o <;> rfl
+
+lemma inv_step_ord (w : List Sym) (o : Demand)
+    (ih : UO w = (matchRun w).orders.map fo ∧ UB w = (matchRun w).stack.map fb) :
+    UO (w ++ [o.toSym]) = (matchRun (w ++ [o.toSym])).orders.map fo ∧
+    UB (w ++ [o.toSym]) = (matchRun (w ++ [o.toSym])).stack.map fb := by
+  obtain ⟨hO, hB⟩ := ih
+  have hz : (w ++ [o.toSym]).zipIdx = w.zipIdx ++ [(o.toSym, w.length)] := by
+    rw [zipIdx_snoc]; simp
+  have hUO : UO (w ++ [o.toSym]) = w.zipIdx.filter (pO (w ++ [o.toSym])) ++
+      [(o.toSym, w.length)].filter (pO (w ++ [o.toSym])) := by
+    unfold UO; rw [hz, List.filter_append]
+  have hUB : UB (w ++ [o.toSym]) = w.zipIdx.filter (pB (w ++ [o.toSym])) ++
+      [(o.toSym, w.length)].filter (pB (w ++ [o.toSym])) := by
+    unfold UB; rw [hz, List.filter_append]
+  have hmr : matchRun (w ++ [o.toSym]) = (matchRun w).fill w.length o := by
+    rw [matchRun_snoc, stepM_order]
+  have hN : ¬ FinMatched w w.length := notFM_N w
+  have hsym := isBurger_toSym o
+  rcases fillM_cases (matchRun w) w.length o with ⟨e, hnone⟩ | ⟨j, b, l1, l2, hstk, e, hfb, hl2⟩
+  · have hp : (matchRun (w ++ [o.toSym])).pairs = (matchRun w).pairs ++ [] := by
+      rw [hmr, e]; simp
+    have hF : ∀ i, FinMatched (w ++ [o.toSym]) i ↔ FinMatched w i := fun i => by
+      rw [FinMatched_iff w _ [] hp]; simp
+    obtain ⟨e1, e2⟩ := filter_old w (w ++ [o.toSym]) (fun i _ => hF i)
+    have hN' : ¬ FinMatched (w ++ [o.toSym]) w.length := fun h => hN ((hF _).1 h)
+    constructor
+    · rw [hUO, e1, hO, hmr, e]
+      simp [pO, hsym, hN', fo]
+    · rw [hUB, e2, hB, hmr, e]
+      simp [pB, hsym]
+  · have hp : (matchRun (w ++ [o.toSym])).pairs = (matchRun w).pairs ++ [(j, w.length)] := by
+      rw [hmr, e]
+    have hFM : ∀ i, FinMatched (w ++ [o.toSym]) i ↔
+        FinMatched w i ∨ i = j ∨ i = w.length := fun i => by
+      rw [FinMatched_iff w _ _ hp]
+      constructor
+      · rintro (h | ⟨pr, hpr, h⟩)
+        · exact Or.inl h
+        · rw [List.mem_singleton] at hpr; subst hpr
+          rcases h with h | h
+          · exact Or.inr (Or.inl h.symm)
+          · exact Or.inr (Or.inr h.symm)
+      · rintro (h | h | h)
+        · exact Or.inl h
+        · exact Or.inr ⟨(j, w.length), by simp, Or.inl h.symm⟩
+        · exact Or.inr ⟨(j, w.length), by simp, Or.inr h.symm⟩
+    have hjmem : fb (j, b) ∈ w.zipIdx := by
+      have : fb (j, b) ∈ UB w := by rw [hB, hstk]; simp
+      exact List.mem_of_mem_filter this
+    have hjsym : ∀ q ∈ w.zipIdx, q.2 = j → q.1 = Sym.burger b := by
+      intro q hq hqj
+      have h1 := List.mem_zipIdx_iff_getElem?.1 hq
+      have h2 := List.mem_zipIdx_iff_getElem?.1 hjmem
+      simp only [fb] at h2
+      rw [hqj] at h1
+      rw [h1] at h2
+      exact Option.some.inj h2
+    have hFMN : FinMatched (w ++ [o.toSym]) w.length := (hFM _).2 (Or.inr (Or.inr rfl))
+    constructor
+    · rw [hUO, hmr, e]
+      have : w.zipIdx.filter (pO (w ++ [o.toSym])) = UO w := by
+        unfold UO
+        apply List.filter_congr
+        intro q hq
+        by_cases hq1 : q.1.isBurger = true
+        · simp [pO, hq1]
+        · have hq1' : q.1.isBurger = false := by simpa using hq1
+          have hne1 : q.2 ≠ j := fun h => by
+            have := hjsym q hq h
+            rw [this] at hq1'; simp [Sym.isBurger] at hq1'
+          have hne2 : q.2 ≠ w.length := (mem_zipIdx_lt hq).ne
+          simp [pO, hq1', hFM, hne1, hne2]
+      rw [this, hO]
+      simp [pO, hsym, hFMN]
+    · have hnd : (l1.map Prod.fst ++ j :: l2.map Prod.fst).Nodup := by
+        have h1 : List.Sublist ((UB w).map Prod.snd) (w.zipIdx.map Prod.snd) :=
+          (List.filter_sublist).map _
+        have h2 := (List.nodup_zipIdx_map_snd w).sublist h1
+        rw [hB, hstk] at h2
+        simpa [List.map_map, Function.comp_def, fb] using h2
+      rw [List.nodup_append] at hnd
+      obtain ⟨_, hnd2, hdisj⟩ := hnd
+      have hj2 : j ∉ l2.map Prod.fst := (List.nodup_cons.1 hnd2).1
+      have hj1 : ∀ q ∈ l1, q.1 ≠ j := by
+        intro q hq hqj
+        exact hdisj q.1 (List.mem_map.2 ⟨q, hq, rfl⟩) j (by simp) hqj
+      have hj2' : ∀ q ∈ l2, q.1 ≠ j := by
+        intro q hq hqj
+        exact hj2 (List.mem_map.2 ⟨q, hq, hqj⟩)
+      have key : w.zipIdx.filter (pB (w ++ [o.toSym])) =
+          (UB w).filter (fun q => q.2 != j) := by
+        unfold UB
+        rw [List.filter_filter]
+        apply List.filter_congr
+        intro q hq
+        by_cases hq1 : q.1.isBurger = true
+        · have hne2 := (mem_zipIdx_lt hq).ne
+          rw [Bool.eq_iff_iff]
+          simp only [pB, hq1, Bool.true_and, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne,
+            ne_eq]
+          rw [hFM]
+          tauto
+        · have hq1' : q.1.isBurger = false := by simpa using hq1
+          simp [pB, hq1']
+      rw [hUB, hmr, e, key, hB, hstk]
+      have hnew : [(o.toSym, w.length)].filter (pB (w ++ [o.toSym])) = [] := by
+        simp [pB, hsym]
+      rw [hnew, List.append_nil]
+      simp only [List.map_append, List.map_cons, List.filter_append, List.filter_cons]
+      have a1 : (l1.map fb).filter (fun q => q.2 != j) = l1.map fb := by
+        apply List.filter_eq_self.2
+        intro a ha
+        obtain ⟨q, hq, rfl⟩ := List.mem_map.1 ha
+        simpa [fb] using hj1 q hq
+      have a2 : (l2.map fb).filter (fun q => q.2 != j) = l2.map fb := by
+        apply List.filter_eq_self.2
+        intro a ha
+        obtain ⟨q, hq, rfl⟩ := List.mem_map.1 ha
+        simpa [fb] using hj2' q hq
+      rw [a1, a2]
+      simp [fb]
+
+lemma inv_step (w : List Sym) (x : Sym)
+    (ih : UO w = (matchRun w).orders.map fo ∧ UB w = (matchRun w).stack.map fb) :
+    UO (w ++ [x]) = (matchRun (w ++ [x])).orders.map fo ∧
+    UB (w ++ [x]) = (matchRun (w ++ [x])).stack.map fb := by
+  cases x with
+  | order b => exact inv_step_ord w (.ord b) ih
+  | flex => exact inv_step_ord w .flex ih
+  | burger b =>
+    obtain ⟨hO, hB⟩ := ih
+    have hz : (w ++ [Sym.burger b]).zipIdx = w.zipIdx ++ [(Sym.burger b, w.length)] := by
+      rw [zipIdx_snoc]; simp
+    have hUO : UO (w ++ [Sym.burger b]) = w.zipIdx.filter (pO (w ++ [Sym.burger b])) ++
+        [(Sym.burger b, w.length)].filter (pO (w ++ [Sym.burger b])) := by
+      unfold UO; rw [hz, List.filter_append]
+    have hUB : UB (w ++ [Sym.burger b]) = w.zipIdx.filter (pB (w ++ [Sym.burger b])) ++
+        [(Sym.burger b, w.length)].filter (pB (w ++ [Sym.burger b])) := by
+      unfold UB; rw [hz, List.filter_append]
+    have hmr := matchRun_snoc w (Sym.burger b)
+    have hN : ¬ FinMatched w w.length := notFM_N w
+    have hp : (matchRun (w ++ [Sym.burger b])).pairs = (matchRun w).pairs ++ [] := by
+      rw [hmr]; simp [MState.step]
+    have hF : ∀ i, FinMatched (w ++ [Sym.burger b]) i ↔ FinMatched w i := fun i => by
+      rw [FinMatched_iff w _ [] hp]; simp
+    obtain ⟨e1, e2⟩ := filter_old w (w ++ [Sym.burger b]) (fun i _ => hF i)
+    have hN' : ¬ FinMatched (w ++ [Sym.burger b]) w.length := fun h => hN ((hF _).1 h)
+    constructor
+    · rw [hUO, e1, hO, hmr]
+      simp [MState.step, pO, Sym.isBurger]
+    · rw [hUB, e2, hB, hmr]
+      simp [MState.step, pB, hN', fb, Sym.isBurger]
+
+lemma inv (w : List Sym) :
+    UO w = (matchRun w).orders.map fo ∧ UB w = (matchRun w).stack.map fb := by
+  induction w using List.reverseRecOn with
+  | nil => simp [UO, UB, matchRun, MState.init]
+  | append_singleton w x ih => exact inv_step w x ih
+
+open scoped Classical in
+theorem reduce_toWord_eq_unmatched (w : List Sym) :
+    (reduce w).toWord =
+      ((w.zipIdx.filter fun q => !q.1.isBurger && decide (¬ FinMatched w q.2)).map Prod.fst) ++
+      ((w.zipIdx.filter fun q => q.1.isBurger && decide (¬ FinMatched w q.2)).map Prod.fst) := by
+  obtain ⟨hO, hB⟩ := inv w
+  change (reduce w).toWord = (UO w).map Prod.fst ++ (UB w).map Prod.fst
+  rw [hO, hB, ← toR_matchRun]
+  simp [Reduced.toWord, toR, fo, fb, List.map_map, Function.comp_def]
+
+
+/-! ## U2a: `IsMatch` versus `FinMatch` -/
+
+lemma extractLast_append_some {α : Type*} (P : α → Bool) (l1 l2 : List α) (y : α)
+    (l2' : List α) (h : extractLast P l2 = some (y, l2')) :
+    extractLast P (l1 ++ l2) = some (y, l1 ++ l2') := by
+  induction l1 with
+  | nil => simpa using h
+  | cons a l1 ih => simp [extractLast, ih]
+
+lemma extractLast_append_none {α : Type*} (P : α → Bool) (l1 l2 : List α)
+    (h : extractLast P l2 = none) :
+    extractLast P (l1 ++ l2) = (extractLast P l1).map (fun p => (p.1, p.2 ++ l2)) := by
+  induction l1 with
+  | nil => simp [h, extractLast]
+  | cons a l1 ih =>
+    rcases hl1 : extractLast P l1 with _ | ⟨x, l'⟩
+    · by_cases hPa : P a = true <;> simp [extractLast, ih, hl1, hPa]
+    · simp [extractLast, ih, hl1]
+
+lemma fillM_split (S : MState) (N : ℕ) (o : Demand) (pre above : List (ℕ × Burger)) (c : ℕ)
+    (b : Burger) (hS : S.stack = pre ++ (c, b) :: above) :
+    (∃ y a', extractLast (fun q : ℕ × Burger => o.fills q.2) above = some (y, a') ∧
+      S.fill N o = ⟨S.orders, pre ++ (c, b) :: a', S.pairs ++ [(y.1, N)]⟩) ∨
+    (extractLast (fun q : ℕ × Burger => o.fills q.2) above = none ∧ o.fills b = true ∧
+      S.fill N o = ⟨S.orders, pre ++ above, S.pairs ++ [(c, N)]⟩) ∨
+    (extractLast (fun q : ℕ × Burger => o.fills q.2) above = none ∧ o.fills b = false ∧
+      ((∃ y pre', extractLast (fun q : ℕ × Burger => o.fills q.2) pre = some (y, pre') ∧
+        S.fill N o = ⟨S.orders, pre' ++ (c, b) :: above, S.pairs ++ [(y.1, N)]⟩) ∨
+       (extractLast (fun q : ℕ × Burger => o.fills q.2) pre = none ∧
+        S.fill N o = ⟨S.orders ++ [(N, o)], S.stack, S.pairs⟩))) := by
+  obtain ⟨os, st, pr⟩ := S
+  simp only at hS
+  subst hS
+  unfold MState.fill
+  rcases hA : extractLast (fun q : ℕ × Burger => o.fills q.2) above with _ | ⟨⟨j', b'⟩, a'⟩
+  · have e0 : extractLast (fun q : ℕ × Burger => o.fills q.2) ((c, b) :: above) =
+        if o.fills b = true then some ((c, b), above) else none := by
+      simp [extractLast, hA]
+    by_cases hf : o.fills b = true
+    · have e1 := extractLast_append_some (fun q : ℕ × Burger => o.fills q.2) pre _ (c, b) above
+        (by rw [e0]; simp [hf])
+      refine Or.inr (Or.inl ⟨rfl, hf, ?_⟩)
+      simp [e1]
+    · have hf' : o.fills b = false := by simpa using hf
+      have e1 := extractLast_append_none (fun q : ℕ × Burger => o.fills q.2) pre
+        ((c, b) :: above) (by rw [e0]; simp [hf])
+      refine Or.inr (Or.inr ⟨rfl, hf', ?_⟩)
+      rcases hp : extractLast (fun q : ℕ × Burger => o.fills q.2) pre with _ | ⟨⟨j'', b''⟩, pre'⟩
+      · refine Or.inr ⟨rfl, ?_⟩
+        simp [e1, hp]
+      · refine Or.inl ⟨(j'', b''), pre', rfl, ?_⟩
+        simp [e1, hp]
+  · have e0 : extractLast (fun q : ℕ × Burger => o.fills q.2) ((c, b) :: above) =
+        some ((j', b'), (c, b) :: a') := by
+      simp [extractLast, hA]
+    have e1 := extractLast_append_some (fun q : ℕ × Burger => o.fills q.2) pre _ _ _ e0
+    refine Or.inl ⟨(j', b'), a', rfl, ?_⟩
+    simp [e1]
+
+lemma fillR_some (r : Reduced) (o : Demand) (above : List (ℕ × Burger))
+    (h : r.burgers = above.map Prod.snd) (y : ℕ × Burger) (a' : List (ℕ × Burger))
+    (hA : extractLast (fun q : ℕ × Burger => o.fills q.2) above = some (y, a')) :
+    r.fill o = ⟨r.orders, a'.map Prod.snd⟩ := by
+  obtain ⟨os, bs⟩ := r
+  simp only at h
+  subst h
+  have e := extractLast_map Prod.snd o.fills above
+  rw [hA] at e
+  unfold Reduced.fill
+  simp [e]
+
+lemma fillR_none (r : Reduced) (o : Demand) (above : List (ℕ × Burger))
+    (h : r.burgers = above.map Prod.snd)
+    (hA : extractLast (fun q : ℕ × Burger => o.fills q.2) above = none) :
+    r.fill o = ⟨r.orders ++ [o], r.burgers⟩ := by
+  obtain ⟨os, bs⟩ := r
+  simp only at h
+  subst h
+  have e := extractLast_map Prod.snd o.fills above
+  rw [hA] at e
+  unfold Reduced.fill
+  simp [e]
+
+def Good (b : Burger) (r : Reduced) : Prop := ∀ d ∈ r.orders, d.fills b = false
+
+lemma Good_step (b : Burger) (r : Reduced) (x : Sym) (h : Good b (r.step x)) : Good b r := by
+  intro d hd
+  obtain ⟨l, hl⟩ := step_orders r x
+  exact h d (by rw [← hl]; simp [hd])
+
+lemma nodup_split {pre above : List (ℕ × Burger)} {c : ℕ} {b : Burger}
+    (h : ((pre ++ (c, b) :: above).map Prod.fst).Nodup) : c ∉ (pre ++ above).map Prod.fst := by
+  simp only [List.map_append, List.map_cons, List.nodup_append, List.nodup_cons] at h
+  obtain ⟨_, ⟨h2, _⟩, h3⟩ := h
+  simp only [List.map_append, List.mem_append]
+  rintro (hc | hc)
+  · exact h3 c hc c (by simp) rfl
+  · exact h2 hc
+
+lemma fill_stack_idx (s : MState) (N : ℕ) (o : Demand) (q : ℕ × Burger)
+    (hq : q ∈ (s.fill N o).stack) : q ∈ s.stack := by
+  rcases fillM_cases s N o with ⟨e, -⟩ | ⟨j, b, l1, l2, hb, e, -, -⟩
+  · rw [e] at hq; exact hq
+  · rw [e] at hq
+    have hq' : q ∈ l1 ++ l2 := hq
+    rw [hb]
+    rcases List.mem_append.1 hq' with h | h <;> simp [h]
+
+lemma step_stack_idx (s : MState) (x : Sym) (N : ℕ) (q : ℕ × Burger)
+    (hq : q ∈ (s.step (x, N)).stack) : q ∈ s.stack ∨ q.1 = N := by
+  cases x with
+  | burger b' =>
+    have hq' : q ∈ s.stack ++ [(N, b')] := hq
+    rcases List.mem_append.1 hq' with h | h
+    · exact Or.inl h
+    · simp at h; exact Or.inr (by rw [h])
+  | order c' => exact Or.inl (fill_stack_idx s N (.ord c') q hq)
+  | flex => exact Or.inl (fill_stack_idx s N .flex q hq)
+
+lemma bigStep_ord (b : Burger) (c N : ℕ) (o : Demand) (S : MState) (r : Reduced)
+    (pre above : List (ℕ × Burger)) (hdec : S.stack = pre ++ (c, b) :: above)
+    (habove : above.map Prod.snd = r.burgers) (hnd : (S.stack.map Prod.fst).Nodup)
+    (hG : Good b r) :
+    (c ∈ (S.fill N o).stack.map Prod.fst ↔ Good b (r.fill o)) ∧
+    (Good b (r.fill o) → ∃ pre' above', (S.fill N o).stack = pre' ++ (c, b) :: above' ∧
+      above'.map Prod.snd = (r.fill o).burgers) := by
+  have hr : r.burgers = above.map Prod.snd := habove.symm
+  rcases fillM_split S N o pre above c b hdec with ⟨y, a', hA, hS'⟩ | ⟨hN, hf, hS'⟩ |
+    ⟨hN, hf, (⟨y, pre', hp, hS'⟩ | ⟨hp, hS'⟩)⟩
+  · have hR := fillR_some r o above hr y a' hA
+    rw [hS', hR]
+    refine ⟨⟨fun _ => hG, fun _ => by simp⟩, fun _ => ⟨pre, a', rfl, rfl⟩⟩
+  · have hR := fillR_none r o above hr hN
+    rw [hS', hR]
+    have hnot : ¬ Good b ⟨r.orders ++ [o], r.burgers⟩ := fun h => by
+      have := h o (by simp)
+      rw [hf] at this; exact absurd this (by simp)
+    have hc : c ∉ (pre ++ above).map Prod.fst := by
+      rw [hdec] at hnd; exact nodup_split hnd
+    exact ⟨⟨fun h => absurd h hc, fun h => absurd h hnot⟩, fun h => absurd h hnot⟩
+  · have hR := fillR_none r o above hr hN
+    rw [hS', hR]
+    have hg : Good b ⟨r.orders ++ [o], r.burgers⟩ := by
+      intro d hd
+      rcases List.mem_append.1 hd with hd | hd
+      · exact hG d hd
+      · simp at hd; subst hd; exact hf
+    exact ⟨⟨fun _ => hg, fun _ => by simp⟩, fun _ => ⟨pre', above, rfl, habove⟩⟩
+  · have hR := fillR_none r o above hr hN
+    rw [hS', hR]
+    have hg : Good b ⟨r.orders ++ [o], r.burgers⟩ := by
+      intro d hd
+      rcases List.mem_append.1 hd with hd | hd
+      · exact hG d hd
+      · simp at hd; subst hd; exact hf
+    exact ⟨⟨fun _ => hg, fun _ => by rw [hdec]; simp⟩, fun _ => ⟨pre, above, hdec, habove⟩⟩
+
+
+lemma bigInv (b : Burger) (c N0 : ℕ) (hc : c < N0) (S : ℕ → MState) (x : ℕ → Sym)
+    (r : ℕ → Reduced)
+    (hS : ∀ j, S (j+1) = (S j).step (x j, N0 + j)) (hr0 : r 0 = Reduced.empty)
+    (hr : ∀ j, r (j+1) = (r j).step (x j))
+    (hnd : ∀ j, ((S j).stack.map Prod.fst).Nodup) (pre0 : List (ℕ × Burger))
+    (hS0 : (S 0).stack = pre0 ++ [(c, b)]) :
+    ∀ j, (c ∈ (S j).stack.map Prod.fst ↔ Good b (r j)) ∧
+      (Good b (r j) → ∃ pre above, (S j).stack = pre ++ (c, b) :: above ∧
+        above.map Prod.snd = (r j).burgers) := by
+  intro j
+  induction j with
+  | zero =>
+    have hg0 : Good b Reduced.empty := fun d hd => by simp [Reduced.empty] at hd
+    rw [hr0, hS0]
+    exact ⟨⟨fun _ => hg0, fun _ => by simp⟩, fun _ => ⟨pre0, [], rfl, rfl⟩⟩
+  | succ j ih =>
+    obtain ⟨ih1, ih2⟩ := ih
+    rw [hS j, hr j]
+    by_cases hG : Good b (r j)
+    · obtain ⟨pre, above, hdec, habove⟩ := ih2 hG
+      cases hx : x j with
+      | burger b' =>
+        have hst : ((S j).step (.burger b', N0 + j)).stack =
+            pre ++ (c, b) :: (above ++ [(N0 + j, b')]) := by
+          simp [MState.step, hdec]
+        have hGr : Good b ((r j).step (.burger b')) := hG
+        refine ⟨⟨fun _ => hGr, fun _ => ?_⟩, fun _ => ⟨pre, above ++ [(N0 + j, b')], hst, ?_⟩⟩
+        · rw [hst]; simp
+        · simp [Reduced.step, ← habove]
+      | order c' =>
+        exact bigStep_ord b c (N0 + j) (.ord c') (S j) (r j) pre above hdec habove (hnd j) hG
+      | flex =>
+        exact bigStep_ord b c (N0 + j) .flex (S j) (r j) pre above hdec habove (hnd j) hG
+    · have hGn : ¬ Good b ((r j).step (x j)) := fun h => hG (Good_step b _ _ h)
+      have hc' : c ∉ ((S j).step (x j, N0 + j)).stack.map Prod.fst := by
+        intro h
+        obtain ⟨q, hq, hqc⟩ := List.mem_map.1 h
+        rcases step_stack_idx _ _ _ q hq with h1 | h1
+        · exact hG (ih1.1 (List.mem_map.2 ⟨q, h1, hqc⟩))
+        · omega
+      exact ⟨⟨fun h => absurd h hc', fun h => absurd h hGn⟩, fun h => absurd h hGn⟩
+
+lemma stack_nodup (w : List Sym) : ((matchRun w).stack.map Prod.fst).Nodup := by
+  have h1 : List.Sublist ((UB w).map Prod.snd) (w.zipIdx.map Prod.snd) :=
+    (List.filter_sublist).map _
+  have h2 := (List.nodup_zipIdx_map_snd w).sublist h1
+  rw [(inv w).2] at h2
+  simpa [List.map_map, Function.comp_def, fb] using h2
+
+lemma stack_getElem (w : List Sym) (j : ℕ) (b : Burger) (h : (j, b) ∈ (matchRun w).stack) :
+    w[j]? = some (Sym.burger b) := by
+  have h1 : fb (j, b) ∈ UB w := by rw [(inv w).2]; exact List.mem_map.2 ⟨_, h, rfl⟩
+  have := List.mem_zipIdx_iff_getElem?.1 (List.mem_of_mem_filter h1)
+  simpa [fb] using this
+
+lemma segN_length (X : Seq) (a : ℤ) (k : ℕ) : (segN X a k).length = k := by simp [segN]
+
+lemma segN_add (X : Seq) (a : ℤ) (p q : ℕ) :
+    segN X a (p + q) = segN X a p ++ segN X (a + p) q := by
+  induction q with
+  | zero => simp [segN]
+  | succ q ih =>
+    rw [← Nat.add_assoc, segN_succ_right, ih, segN_succ_right, List.append_assoc]
+    congr 3
+    push_cast; ring
+
+lemma segN_getElem (X : Seq) (a : ℤ) : ∀ k i : ℕ, i < k → (segN X a k)[i]? = some (X (a + i)) := by
+  intro k
+  induction k with
+  | zero => intro i h; omega
+  | succ k ih =>
+    intro i h
+    rw [segN_succ_right]
+    by_cases hi : i < k
+    · rw [List.getElem?_append_left (by simp [segN_length]; omega)]
+      exact ih i hi
+    · have : i = k := by omega
+      subst this
+      rw [List.getElem?_append_right (by simp [segN_length])]
+      simp [segN_length]
+
+def Sf (X : Seq) (m' : ℤ) (t : ℕ) : MState := matchRun (segN X m' t)
+
+lemma Sf_succ (X : Seq) (m' : ℤ) (t : ℕ) :
+    Sf X m' (t+1) = (Sf X m' t).step (X (m' + t), t) := by
+  unfold Sf; rw [segN_succ_right, matchRun_snoc, segN_length]
+
+lemma Bd_Sf (X : Seq) (m' : ℤ) (t : ℕ) : Bd (Sf X m' t) t := by
+  have := Bd_matchRun (segN X m' t)
+  rw [segN_length] at this
+  exact this
+
+lemma zipIdx_append' (v : List Sym) : ∀ (w : List Sym) (n : ℕ),
+    (w ++ v).zipIdx n = w.zipIdx n ++ v.zipIdx (n + w.length)
+  | [], n => by simp
+  | a :: w, n => by
+    simp only [List.cons_append, List.zipIdx_cons, zipIdx_append' v w (n+1), List.length_cons]
+    rw [show n + 1 + w.length = n + (w.length + 1) by omega]
+
+lemma step_pairs (s : MState) (x : Sym) (N : ℕ) :
+    (s.step (x, N)).pairs = s.pairs ∨ ∃ j, (s.step (x, N)).pairs = s.pairs ++ [(j, N)] := by
+  have key : ∀ o : Demand, (s.fill N o).pairs = s.pairs ∨
+      ∃ j, (s.fill N o).pairs = s.pairs ++ [(j, N)] := by
+    intro o
+    rcases fillM_cases s N o with ⟨e, -⟩ | ⟨j, b, l1, l2, hb, e, -, -⟩
+    · left; rw [e]
+    · right; exact ⟨j, by rw [e]⟩
+  cases x with
+  | burger b => left; rfl
+  | order c' => exact key (.ord c')
+  | flex => exact key .flex
+
+lemma run_pairs (v : List Sym) : ∀ (off : ℕ) (s : MState),
+    (∀ pr ∈ s.pairs, pr ∈ ((v.zipIdx off).foldl MState.step s).pairs) ∧
+    (∀ pr ∈ ((v.zipIdx off).foldl MState.step s).pairs, pr ∈ s.pairs ∨ off ≤ pr.2) := by
+  induction v with
+  | nil => intro off s; exact ⟨fun pr h => h, fun pr h => Or.inl h⟩
+  | cons x v ih =>
+    intro off s
+    simp only [List.zipIdx_cons, List.foldl_cons]
+    obtain ⟨i1, i2⟩ := ih (off+1) (s.step (x, off))
+    constructor
+    · intro pr h
+      apply i1
+      rcases step_pairs s x off with e | ⟨j, e⟩
+      · rw [e]; exact h
+      · rw [e]; exact List.mem_append_left _ h
+    · intro pr h
+      rcases i2 pr h with h | h
+      · rcases step_pairs s x off with e | ⟨j, e⟩
+        · rw [e] at h; exact Or.inl h
+        · rw [e] at h
+          rcases List.mem_append.1 h with h | h
+          · exact Or.inl h
+          · simp at h; subst h; exact Or.inr le_rfl
+      · exact Or.inr (by omega)
+
+lemma FinMatch_append_left (w v : List Sym) (i j : ℕ) (h : j < w.length) :
+    FinMatch (w ++ v) i j ↔ FinMatch w i j := by
+  have hm : matchRun (w ++ v) = (v.zipIdx w.length).foldl MState.step (matchRun w) := by
+    unfold matchRun
+    rw [zipIdx_append', List.foldl_append]; simp
+  unfold FinMatch
+  rw [hm]
+  obtain ⟨i1, i2⟩ := run_pairs v w.length (matchRun w)
+  constructor
+  · intro hp
+    rcases i2 _ hp with h' | h'
+    · exact h'
+    · simp at h'; omega
+  · exact i1 _
+
+
+lemma core (X : Seq) (m m' : ℤ) (c k : ℕ) (hm : m = m' + c) :
+    IsMatch X m (m + ((k:ℤ)+1)) ↔ (c, c + 1 + k) ∈ (Sf X m' (c+1+k+1)).pairs := by
+  have hS : ∀ j : ℕ, Sf X m' (c+1+(j+1)) =
+      (Sf X m' (c+1+j)).step (X (m+1+j), c+1+j) := by
+    intro j
+    have e : c + 1 + (j+1) = (c+1+j) + 1 := by omega
+    have e2 : m' + ((c+1+j : ℕ):ℤ) = m + 1 + (j:ℤ) := by push_cast; omega
+    rw [e, Sf_succ, e2]
+  have hnd : ∀ j, ((Sf X m' (c+1+j)).stack.map Prod.fst).Nodup := fun j => stack_nodup _
+  have hBd : Bd (Sf X m' (c+1+k)) (c+1+k) := Bd_Sf X m' _
+  have hbX : ∀ b, X m = Sym.burger b →
+      (Sf X m' (c+1+0)).stack = (Sf X m' c).stack ++ [(c, b)] := by
+    intro b hb
+    have e : X (m' + (c:ℤ)) = Sym.burger b := by rw [← hm]; exact hb
+    show (Sf X m' (c+1)).stack = _
+    rw [Sf_succ, e]
+    simp [MState.step]
+  have hXk : X (m + ((k:ℤ)+1)) = X (m + 1 + (k:ℤ)) := by congr 1; ring
+  have hold : (c, c + 1 + k) ∉ (Sf X m' (c+1+k)).pairs := fun h => by
+    have := (hBd.1 _ h).2
+    simp at this
+  have hfin : Sf X m' (c+1+k+1) = (Sf X m' (c+1+k)).step (X (m+1+k), c+1+k) := hS k
+  rw [hfin]
+  constructor
+  · intro h
+    rw [isMatch_iff_bo] at h
+    obtain ⟨b, o, hb, hXn, hfb, hG, hB⟩ := h
+    rw [window_succ'] at hG hB
+    have hXo : X (m + 1 + (k:ℤ)) = o.toSym := by rw [← hXk]; exact hXn
+    obtain ⟨pre0, hS0⟩ : ∃ pre0, (Sf X m' (c+1+0)).stack = pre0 ++ [(c, b)] := ⟨_, hbX b hb⟩
+    have hinv := bigInv b c (c+1) (by omega) (fun j => Sf X m' (c+1+j)) (fun j => X (m+1+j))
+      (fun j => rr X (m+1) j) hS (rr_zero X (m+1)) (rr_succ X (m+1)) hnd pre0 hS0 k
+    obtain ⟨pre, above, hdec, habove⟩ := hinv.2 hG
+    have hnone : extractLast (fun q : ℕ × Burger => o.fills q.2) above = none :=
+      extractLast_eq_none _ _ (fun q hq => hB q.2 (by rw [← habove]; exact List.mem_map.2 ⟨q, hq, rfl⟩))
+    rw [hXo, stepM_order]
+    rcases fillM_split (Sf X m' (c+1+k)) (c+1+k) o pre above c b hdec with
+      ⟨y, a', hA, -⟩ | ⟨-, -, e⟩ | ⟨-, hf, -⟩
+    · rw [hnone] at hA; exact absurd hA (by simp)
+    · rw [e]; simp
+    · rw [hfb] at hf; exact absurd hf (by simp)
+  · intro h
+    have hcases : (∃ b', X (m+1+(k:ℤ)) = Sym.burger b') ∨ ∃ o : Demand, X (m+1+(k:ℤ)) = o.toSym := by
+      rcases hxx : X (m+1+(k:ℤ)) with b' | c' | _
+      · exact Or.inl ⟨b', rfl⟩
+      · exact Or.inr ⟨.ord c', rfl⟩
+      · exact Or.inr ⟨.flex, rfl⟩
+    rcases hcases with ⟨b', hb'⟩ | ⟨o, ho⟩
+    · rw [hb'] at h
+      exact absurd (by simpa [MState.step] using h) hold
+    · rw [ho, stepM_order] at h
+      -- obtain the burger b at c
+      obtain ⟨b, hbmem⟩ : ∃ b, (c, b) ∈ (Sf X m' (c+1+k)).stack := by
+        rcases fillM_cases (Sf X m' (c+1+k)) (c+1+k) o with ⟨e, -⟩ | ⟨j, b, l1, l2, hb, e, -, -⟩
+        · rw [e] at h; exact absurd h hold
+        · rw [e] at h
+          rcases List.mem_append.1 h with h | h
+          · exact absurd h hold
+          · simp at h
+            obtain ⟨rfl, -⟩ := h
+            exact ⟨b, by rw [hb]; simp⟩
+      have hget := stack_getElem (segN X m' (c+1+k)) c b hbmem
+      rw [segN_getElem X m' _ c (by omega)] at hget
+      have hb : X m = Sym.burger b := by
+        have := Option.some.inj hget
+        rw [hm]; exact this
+      obtain ⟨pre0, hS0⟩ : ∃ pre0, (Sf X m' (c+1+0)).stack = pre0 ++ [(c, b)] := ⟨_, hbX b hb⟩
+      have hinv := bigInv b c (c+1) (by omega) (fun j => Sf X m' (c+1+j)) (fun j => X (m+1+j))
+        (fun j => rr X (m+1) j) hS (rr_zero X (m+1)) (rr_succ X (m+1)) hnd pre0 hS0 k
+      have hG : Good b (rr X (m+1) k) :=
+        hinv.1.1 (List.mem_map.2 ⟨(c, b), hbmem, rfl⟩)
+      obtain ⟨pre, above, hdec, habove⟩ := hinv.2 hG
+      have hnd' := nodup_split (b := b) (pre := pre) (above := above) (c := c)
+        (by rw [← hdec]; exact hnd k)
+      rcases fillM_split (Sf X m' (c+1+k)) (c+1+k) o pre above c b hdec with
+        ⟨y, a', hA, e⟩ | ⟨hN, hf, e⟩ | ⟨hN, hf, (⟨y, pre', hp, e⟩ | ⟨hp, e⟩)⟩
+      · exfalso
+        rw [e] at h
+        rcases List.mem_append.1 h with h | h
+        · exact hold h
+        · simp at h
+          obtain ⟨y1, a1, ha1, -, -, -⟩ := extractLast_spec _ _ _ _ hA
+          apply hnd'
+          refine List.mem_map.2 ⟨y, ?_, h.symm⟩
+          · simp [ha1]
+      · refine (isMatch_iff_bo X m k).2 ⟨b, o, hb, by rw [hXk, ho], hf, ?_, ?_⟩
+        · rw [window_succ']; exact hG
+        · rw [window_succ']
+          intro y hy
+          rw [← habove] at hy
+          obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hy
+          exact extractLast_none _ _ hN q hq
+      · exfalso
+        rw [e] at h
+        rcases List.mem_append.1 h with h | h
+        · exact hold h
+        · simp at h
+          obtain ⟨y1, a1, ha1, -, -, -⟩ := extractLast_spec _ _ _ _ hp
+          apply hnd'
+          refine List.mem_map.2 ⟨y, ?_, h.symm⟩
+          · simp [ha1]
+      · exfalso
+        rw [e] at h
+        exact hold h
+
+theorem isMatch_iff_finMatch (X : Seq) {m n m' n' : ℤ} (hm : m' ≤ m) (hmn : m < n)
+    (hn : n ≤ n') :
+    IsMatch X m n ↔ FinMatch (segment X m' n') (m - m').toNat (n - m').toNat := by
+  obtain ⟨c, hc⟩ : ∃ c : ℕ, m = m' + c := ⟨(m - m').toNat, by omega⟩
+  obtain ⟨k, hk⟩ : ∃ k : ℕ, n = m + ((k:ℤ)+1) := ⟨(n - m - 1).toNat, by omega⟩
+  have hc' : (m - m').toNat = c := by omega
+  have hn0 : (n - m').toNat = c + 1 + k := by omega
+  obtain ⟨L, hL⟩ : ∃ L : ℕ, (n' - m' + 1).toNat = (c+1+k+1) + L :=
+    ⟨(n' - m' + 1).toNat - (c+1+k+1), by omega⟩
+  have hseg : segment X m' n' =
+      segN X m' (c+1+k+1) ++ segN X (m' + ((c+1+k+1 : ℕ):ℤ)) L := by
+    show segN X m' (n' - m' + 1).toNat = _
+    rw [hL, segN_add]
+  rw [hc', hn0, hseg, FinMatch_append_left _ _ _ _ (by simp [segN_length]), hk]
+  exact core X m m' c k hc
+
+end Sheffield.Proved
