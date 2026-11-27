@@ -134,8 +134,6 @@ lemma upd_self {X : Seq} {i : ℤ} {s : Sym} (h : X i = s) : upd i s X = X := by
 lemma upd_upd (X : Seq) (i : ℤ) (s t : Sym) : upd i s (upd i t X) = upd i s X :=
   Function.update_idem _ _ _
 
-lemma upd_apply_self (X : Seq) (i : ℤ) (s : Sym) : upd i s X i = s := Function.update_self _ _ _
-
 lemma hind_coord : iIndepFun (fun (i : ℤ) (X : Seq) => X i) (mu p) := by
   unfold mu
   exact iIndepFun_infinitePi (P := fun _ : ℤ => symLaw p) (X := fun _ => id)
@@ -582,7 +580,7 @@ end dfrom
 /-- **L9, part (a)** (`l.condexpbound`, l.614). Fix `N` and `S₀`, and let `X(1), X(2), …` be
 sampled from `μ`. Then `k ↦ E[𝒟_N | X(j), j ≤ k]` is a martingale with increments of magnitude at
 most `2`. It equals `𝒟_N` at `k = N`. -/
-theorem condexpbound (p : unitInterval) (S₀ : EStack) (hS₀ : S₀.Valid) (N : ℕ) :
+theorem _root_.Sheffield.condexpbound (p : unitInterval) (S₀ : EStack) (hS₀ : S₀.Valid) (N : ℕ) :
     Martingale (fun k => (mu p)[fun X => (S₀.Dfrom X N : ℝ) | posFiltration k])
         posFiltration (mu p) ∧
       (∀ k, ∀ᵐ X ∂(mu p), |(mu p)[fun X => (S₀.Dfrom X N : ℝ) | posFiltration (k + 1)] X -
@@ -607,7 +605,7 @@ theorem condexpbound (p : unitInterval) (S₀ : EStack) (hS₀ : S₀.Valid) (N 
 
 /-- **L9, part (b)** (`l.condexpbound`, l.617): the same holds when one also conditions on
 `(𝒞_j)_{0 ≤ j ≤ N}`. -/
-theorem condexpbound_C (p : unitInterval) (S₀ : EStack) (hS₀ : S₀.Valid) (N : ℕ) :
+theorem _root_.Sheffield.condexpbound_C (p : unitInterval) (S₀ : EStack) (hS₀ : S₀.Valid) (N : ℕ) :
     Martingale (fun k => (mu p)[fun X => (S₀.Dfrom X N : ℝ) | posFiltrationC N k])
         (posFiltrationC N) (mu p) ∧
       (∀ k, ∀ᵐ X ∂(mu p), |(mu p)[fun X => (S₀.Dfrom X N : ℝ) | posFiltrationC N (k + 1)] X -
@@ -1252,7 +1250,7 @@ valid `S₀`, `a > 0` and `n ≥ 1`, `P(∃ j ≤ n, |𝒟_j - 𝒟_0| > a√n) 
 
 FAITHFULNESS NOTE: the paper writes `|𝒟_j|` after normalizing `𝒟_0 = 0` ("without loss of
 generality", l.668). We allow an arbitrary tip, so we write `|𝒟_j - 𝒟_0|`. -/
-theorem translateprob (p : unitInterval) :
+theorem _root_.Sheffield.translateprob (p : unitInterval) :
     ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ S₀ : EStack, S₀.Valid → ∀ a : ℝ, 0 < a →
       ∀ n : ℕ, 1 ≤ n →
         mu p {X | ∃ j ≤ n, a * Real.sqrt n < |((S₀.Dfrom X j - S₀.tip.1 : ℤ) : ℝ)|} ≤
@@ -1398,7 +1396,7 @@ theorem translateprob (p : unitInterval) :
 
 FAITHFULNESS NOTE (typo correction): the paper prints `C₁ e^{-C₂ n}`. That is false for fixed `a`
 as `n → ∞`. The proof gives `C₁ e^{-C₂ a}`. -/
-theorem wordlength (p : unitInterval) :
+theorem _root_.Sheffield.wordlength (p : unitInterval) :
     ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ a : ℝ, 0 < a → ∀ n : ℕ, 1 ≤ n →
       mu p {X | ∃ i ∈ Finset.Icc 1 n, a * Real.sqrt n < ((window X 1 i).length : ℝ)} ≤
         ENNReal.ofReal (C₁ * Real.exp (-C₂ * a)) := by

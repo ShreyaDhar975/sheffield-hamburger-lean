@@ -1,4 +1,4 @@
-import SheffieldHamburger.Statements2
+import SheffieldHamburger.DefsBlocksMaps
 
 /-!
 # Machine-checked falsifications of literal claims of the paper

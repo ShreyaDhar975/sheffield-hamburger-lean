@@ -3,8 +3,8 @@
 Paper: S. Sheffield, "Quantum gravity and inventory accumulation" (`source/hamburger.tex`; line numbers refer to it).
 
 Where the paper's claims are covered:
-* `Statements.lean`, `Statements2.lean`: the 106 original statements (all proved).
-* `Statements3.lean` (proofs in `Proofs/Remarks.lean`): the remaining theorem-like claims, including (a) U9 "T ∪ T' ∪ Q is a triangulation" (`triangulation_spec`, `tour_triangles`), (b) l.814 explored region (`explored_simply_connected`, `explored_boundary_eq_stack`, `explored_add_order`), the lattice walk of l.810 (`tree_distance_walk`), and smaller claims.
+* the 106 original statements (all proved; `tools/theorem_names.txt` locates each in `Proofs/*.lean`).
+* `Proofs/Remarks.lean`, `Proofs/Remarks2.lean` (definitions in `DefsRemarks.lean`): the remaining theorem-like claims, including (a) U9 "T ∪ T' ∪ Q is a triangulation" (`triangulation_spec`, `tour_triangles`), (b) l.814 explored region (`explored_simply_connected`, `explored_boundary_eq_stack`, `explored_add_order`), the lattice walk of l.810 (`tree_distance_walk`), and smaller claims.
 * `Conjectures.lean`: conjectures, open problems, heuristic claims and cited background results, as `Prop`-valued definitions (not theorems), with abstract interfaces for LQG, CLE, SLE, the Brownian map, CRTs.
 
 This file lists only what is in **none** of these files, with the reason.
@@ -56,4 +56,4 @@ Besides those recorded in `NOT_FORMALIZED.md` (the l.687 exponent, the swapped U
 * **l.883** (e.logprobtozero): `n⁻¹ log μ{X(1,n) = ∅}` is `log 0 = −∞` for odd `n` (a word reducing to `∅` has even length), so the limit only makes sense along even `n`; `logprobtozero` is stated for `n = 2m` (FAITHFULNESS NOTE there).
 * **Harmless typos:** l.378 "`X(0) = 0`" should read "`X(0) = F`" (see `phi_zero_of_flex`); l.808 "next clockwise … from `e_0`" should read "from `e`"; l.810 "`e_2` is the number of edges in `T'`" should read "`d_2`"; l.846 "`W̄ = 0`" should read "`W̄ = ∅`".
 
-All new statements in `Statements3.lean` were brute-force checked (planar maps with at most 4 edges; words of length at most 10) before being stated, and none was found to be false.
+All statements of `Proofs/Remarks*.lean` were brute-force checked (planar maps with at most 4 edges; words of length at most 10) before being stated, and none was found to be false.

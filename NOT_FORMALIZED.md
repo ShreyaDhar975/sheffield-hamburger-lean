@@ -4,17 +4,18 @@ Paper: S. Sheffield, "Quantum gravity and inventory accumulation" (arXiv 1108.22
 Project: `SheffieldHamburger/` (Lean 4.36, Mathlib v4.36.0). Single entry point: `SheffieldHamburger/SheffieldHamburger/All.lean` (imports every file below; compiles with no errors).
 
 ## Result
-**133 theorems stated in Lean are proved**, with no `sorry` and no custom axioms. Each depends only on `propext`, `Classical.choice`, `Quot.sound` (three depend on none).
-* `Statements.lean` (62) and `Statements2.lean` (44): every numbered theorem, proposition, lemma and the unnumbered claims inside the proofs. Proofs in `Proofs/*.lean`, namespace `Sheffield.Proved`.
-* `Statements3.lean` (27): further claims found by a full scan of the paper, e.g. the triangulation T ∪ T' ∪ Q (U9), the explored region U_k (l.814), the lattice-walk description of the Mullin word (l.810), loop counts, the FK self-dual law, the phase transition at p = 1/2 (q = 4), parameter relations to the DMS conjecture. Proofs in `Proofs/Remarks.lean`, `Remarks2.lean`.
-* The main theorem is `Sheffield.Proved.brownianlimit` (T1) in `Proofs/FinalT1.lean`.
+**133 theorems stated in Lean are proved**, with no `sorry` and no custom axioms (the Lean sources contain no `sorry`, `admit`, `axiom` or `native_decide` at all). Each depends only on `propext`, `Classical.choice`, `Quot.sound` (three depend on none).
+* Layout: definitions are in `Defs.lean`, `DefsBlocksMaps.lean`, `DefsRemarks.lean` (definitions only). Each of the 133 theorems appears exactly once, in `Proofs/*.lean`, with its docstring, its `FAITHFULNESS NOTE`s and its proof, under the name `Sheffield.X`; helper lemmas are in `Sheffield.Proved.*`. `tools/theorem_names.txt` gives file and line of each. (Until 26 Nov the statements were also kept as `sorry` placeholders in `Statements*.lean` with the proofs as `Sheffield.Proved.X`; those placeholders were deleted and the proofs renamed, with types checked identical: `types_before.txt` = `types_after.txt`.)
+* 106 original statements: every numbered theorem, proposition, lemma and the unnumbered claims inside the proofs.
+* 27 further claims found by a full scan of the paper, e.g. the triangulation T ∪ T' ∪ Q (U9), the explored region U_k (l.814), the lattice-walk description of the Mullin word (l.810), loop counts, the FK self-dual law, the phase transition at p = 1/2 (q = 4), parameter relations to the DMS conjecture. Definitions in `DefsRemarks.lean`, theorems in `Proofs/Remarks.lean`, `Remarks2.lean`.
+* The main theorem is `Sheffield.brownianlimit` (T1) in `Proofs/FinalT1.lean`.
 * T1 and R1 are also proved in the paper's own global form (convergence in law in C(R, R^2), respectively C([0,∞), R^2), with the compact-open topology = uniform convergence on compacts): `Proofs/GlobalT1.lean` (`brownianlimitGlobal`), `Proofs/GlobalR1.lean` (`generalizationGlobal`), together with the equivalence with the fixed-interval versions.
 * `Proofs/MapsInvariance.lean`: the generalized Mullin/Bernardi bijection is stated and proved literally as a bijection on isomorphism classes of rooted planar maps (`encodeClass_bijective`).
 * `Proofs/PaperErrors.lean`: four of the paper's literal claims are proved false (see below).
 
 ### How it was verified (independently of the agents that wrote the proofs)
 * every proof file compiled by me, `#print axioms` on every theorem;
-* for all 133 stated theorems, the type of the proved theorem (`Sheffield.Proved.X`) is definitionally equal to the stated one (`Sheffield.X`);
+* the types of the 133 theorems were dumped before the restructuring (from the reviewed `sorry` statements) and after it (from the proved theorems): identical (`types_before.txt`, `types_after.txt`, written by `tools/verify.lean`, which also checks the axioms);
 * the single module `All.lean` compiles;
 * three independent fidelity reviews (reviewers saw only the paper and the Lean text): `review_statements1.md` (62 statements: 51 faithful, 11 faithful with documented deviation, 0 suspect), `review_statements2.md` (44: 26 / 18 / 0), `review_statements3.md` (27 + invariance + conjecture definitions: the suspect items were fixed afterwards: a note on `numLoops_eq_components`, reformulated `branchedPolymerTransition`, `quadrangulationsToBrownianMap`, `returnProbabilityPowerLaw`, notes on the interface structures).
 
@@ -44,7 +45,7 @@ Other corrections, not separately machine-checked as falsifications:
 * `Dwalk_eq_disSeg`: the hypothesis `hY` is harmless but unnecessary.
 
 ## What a human should still do
-* Read `Statements.lean`, `Statements2.lean`, `Statements3.lean` and the FAITHFULNESS NOTEs: the proofs are machine-checked, the statements were checked by three independent AI reviews and by me, but not by a human mathematician.
+* Read the statements of the 133 theorems (`tools/theorem_names.txt` locates them), the definitions in `Defs*.lean`, and the FAITHFULNESS NOTEs: the proofs are machine-checked, the statements were checked by three independent AI reviews and by me, but not by a human mathematician.
 * Decide whether the combinatorial-map model of planar maps is acceptable or whether a topological version is wanted (a large separate project).
 
 History of the run: `PROGRESS_LOG.md`. Planning documents: `blueprint.md`, `hard_plans.md`, `survey.md`.

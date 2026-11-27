@@ -266,7 +266,7 @@ lemma s7_segP_append (X : Seq) (j d : ℕ) : ∃ w, segP (j + d) X = w ++ segP j
 lemma Ek_Apre {k : ℕ} {X : Seq} (h : Ek k X) : Apre k X := by
   intro j hj1 hjk
   obtain ⟨w, hw⟩ := s7_segP_append X j (k - j)
-  have hs := Sheffield.Proved.burgers_suffix_reduce_append w (segP j X)
+  have hs := Sheffield.burgers_suffix_reduce_append w (segP j X)
   rw [← hw, show j + (k - j) = k by omega, ← window_P X k] at hs
   unfold Ek at h
   rw [h] at hs
@@ -415,7 +415,7 @@ Statement verbatim from `BM.S7_burgerless` (Brownian.lean). -/
 theorem S7_burgerless_proved (p : unitInterval) (hchi : chi p = 2) :
     Tendsto (fun k : ℕ => Real.sqrt k *
       (mu p).real {X | (window X (-(k : ℤ)) (-1)).burgers = []}) atTop (𝓝 0) := by
-  have hC := (Sheffield.Proved.chi_eq_two_iff p).1 hchi
+  have hC := (Sheffield.chi_eq_two_iff p).1 hchi
   rw [Metric.tendsto_atTop]
   intro ε hε
   set δ := ε / 12 with hδdef

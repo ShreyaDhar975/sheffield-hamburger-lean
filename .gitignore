@@ -2,5 +2,4 @@
 build/
 *.olean
 *.ilean
-Test.lean
 .DS_Store

@@ -1,4 +1,4 @@
-import SheffieldHamburger.Statements
+import SheffieldHamburger.Defs
 import SheffieldHamburger.Proofs.InfStacks
 import SheffieldHamburger.Proofs.VarianceChain
 import SheffieldHamburger.Proofs.Tails
@@ -6,12 +6,11 @@ import SheffieldHamburger.Proofs.Tails
 /-!
 # T1 `brownianlimit`
 
-Plan: `hard_plans.md`, §4 (T1.0-T1.10). Proved here (no `sorry`):
+Plan: `hard_plans.md`, §4 (T1.0-T1.10). Proved here:
 
 * (G1) tightness criterion in `C(X, E)` via Arzelà-Ascoli + Prokhorov
   (`isTightMeasureSet_of_modulus`, `isTightMeasureSet_map_of_modulus`);
 * (G2) finite-dimensional laws determine a finite measure on `C(K, E)` (`ext_of_fdd`);
-* (G3) Taylor / product bound for characteristic functions (`charFun_pow_sub_gaussian_le`);
 * (G4) independence of functions of disjoint coordinate blocks (`iIndepFun_of_depOn`);
 * (G6) a.e.-measurability of `bmLimitPath` (`aemeasurable_bmLimitPath`); T1.0a measurability;
 * T1.1 (S4) increment bound `norm_Aint_sub_le`; T1.2 `T1_supBound`, `T1_modulus`;
@@ -70,23 +69,6 @@ theorem norm_cexp_I_sub_taylor_le (x : ℝ) :
           have hx2 : x ^ 2 = |x| ^ 2 := (sq_abs x).symm
           rw [hx2]
           nlinarith [hx, sq_nonneg (|x| - 1)]
-
-/-- T1.6(ii): `‖u^k - v^k‖ ≤ k ‖u - v‖` on the unit disc. -/
-theorem norm_pow_sub_pow_le_of_le_one {u v : ℂ} (hu : ‖u‖ ≤ 1) (hv : ‖v‖ ≤ 1) (k : ℕ) :
-    ‖u ^ k - v ^ k‖ ≤ k * ‖u - v‖ := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have e : u ^ (k + 1) - v ^ (k + 1) = u * (u ^ k - v ^ k) + (u - v) * v ^ k := by ring
-    rw [e]
-    calc ‖u * (u ^ k - v ^ k) + (u - v) * v ^ k‖
-        ≤ ‖u‖ * ‖u ^ k - v ^ k‖ + ‖u - v‖ * ‖v‖ ^ k := by
-          refine (norm_add_le _ _).trans ?_
-          rw [norm_mul, norm_mul, norm_pow]
-      _ ≤ 1 * (k * ‖u - v‖) + ‖u - v‖ * 1 := by
-          gcongr
-          · exact pow_le_one₀ (norm_nonneg _) hv
-      _ = ((k + 1 : ℕ) : ℝ) * ‖u - v‖ := by push_cast; ring
 
 open Complex in
 /-- Second-order expansion of a characteristic function with a third-moment remainder. -/
@@ -165,58 +147,6 @@ lemma abs_exp_neg_sub_le {y : ℝ} (hy : 0 ≤ y) : |Real.exp (-y) - (1 - y)| �
     have h2 : Real.exp (-y) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
     rw [abs_of_nonneg (by linarith)]
     nlinarith
-
-/-- **T1.6(iii)** (G3). Uniform Taylor/product bound: if `E W = 0`, `E W² = σ²`, `E|W|³ ≤ ρ`,
-then `|φ_W(s/√k)^k - e^{-s²σ²/2}| ≤ (4|s|³ρ + s⁴σ⁴)/√k`. -/
-theorem charFun_pow_sub_gaussian_le {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (h3 : Integrable (fun x => |x| ^ 3) ν) (h0 : ∫ x, x ∂ν = 0) {σ2 ρ : ℝ}
-    (h2 : ∫ x, x ^ 2 ∂ν = σ2) (hρ : ∫ x, |x| ^ 3 ∂ν ≤ ρ) {k : ℕ} (hk : 0 < k) (s : ℝ) :
-    ‖charFun ν (s / Real.sqrt k) ^ k - ((Real.exp (-(s ^ 2 * σ2 / 2)) : ℝ) : ℂ)‖ ≤
-      (4 * |s| ^ 3 * ρ + s ^ 4 * σ2 ^ 2) / Real.sqrt k := by
-  have hσ : 0 ≤ σ2 := h2 ▸ integral_nonneg fun x => sq_nonneg x
-  have hkr : (0 : ℝ) < k := by exact_mod_cast hk
-  have hsq : 0 < Real.sqrt k := Real.sqrt_pos.2 hkr
-  have hsq2 : Real.sqrt k ^ 2 = k := Real.sq_sqrt hkr.le
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hsk : Real.sqrt k ≤ k := by
-    have h1s : 1 ≤ Real.sqrt k := by
-      rw [show (1:ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_le_sqrt hk1
-    nlinarith
-  set y := s ^ 2 * σ2 / (2 * k) with hy
-  have hy0 : 0 ≤ y := by positivity
-  set u := charFun ν (s / Real.sqrt k)
-  set v : ℂ := ((Real.exp (-y) : ℝ) : ℂ)
-  have hu : ‖u‖ ≤ 1 := norm_charFun_le_one _
-  have hv : ‖v‖ ≤ 1 := by
-    simp only [v, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    exact Real.exp_le_one_iff.2 (by linarith)
-  have hvk : v ^ k = ((Real.exp (-(s ^ 2 * σ2 / 2)) : ℝ) : ℂ) := by
-    simp only [v, ← Complex.ofReal_pow, ← Real.exp_nat_mul]
-    congr 2
-    rw [hy]; field_simp
-  rw [← hvk]
-  have hA := norm_charFun_sub_quadratic_le h3 h0 h2 (s / Real.sqrt k)
-  have hy' : (s / Real.sqrt k) ^ 2 * σ2 / 2 = y := by
-    rw [div_pow, hsq2, hy]; field_simp
-  rw [hy'] at hA
-  have hB : ‖((1 - y : ℝ) : ℂ) - v‖ ≤ y ^ 2 := by
-    rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
-    exact abs_exp_neg_sub_le hy0
-  have hI : 0 ≤ ∫ x, |x| ^ 3 ∂ν := integral_nonneg fun x => by positivity
-  have habs : |s / Real.sqrt k| ^ 3 = |s| ^ 3 / (Real.sqrt k ^ 2 * Real.sqrt k) := by
-    rw [abs_div, abs_of_pos hsq, div_pow]; ring
-  calc ‖u ^ k - v ^ k‖ ≤ k * ‖u - v‖ := norm_pow_sub_pow_le_of_le_one hu hv k
-    _ ≤ k * (4 * |s / Real.sqrt k| ^ 3 * ρ + y ^ 2) := by
-        gcongr
-        calc ‖u - v‖ ≤ ‖u - ((1 - y : ℝ) : ℂ)‖ + ‖((1 - y : ℝ) : ℂ) - v‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
-          _ ≤ 4 * |s / Real.sqrt k| ^ 3 * ∫ x, |x| ^ 3 ∂ν + y ^ 2 := add_le_add hA hB
-          _ ≤ 4 * |s / Real.sqrt k| ^ 3 * ρ + y ^ 2 := by gcongr
-    _ = 4 * |s| ^ 3 * ρ / Real.sqrt k + s ^ 4 * σ2 ^ 2 / (4 * k) := by
-        rw [habs, hsq2, hy]; field_simp; ring
-    _ ≤ 4 * |s| ^ 3 * ρ / Real.sqrt k + s ^ 4 * σ2 ^ 2 / Real.sqrt k := by
-        gcongr
-        linarith
-    _ = (4 * |s| ^ 3 * ρ + s ^ 4 * σ2 ^ 2) / Real.sqrt k := by ring
 
 /-! ## (G2) finite-dimensional laws determine a measure on `C(K, E)` (T1.9) -/
 
@@ -504,34 +434,6 @@ def resI {T : ℝ} (I : Finset (Set.Icc (-T) T)) (f : PathSp T) : I → ℝ × �
 lemma continuous_resI {T : ℝ} (I : Finset (Set.Icc (-T) T)) : Continuous (resI I) :=
   continuous_pi fun t => continuous_eval_const _
 
-/-- **T1.10** (abstract form). Tightness along `l` plus convergence of all finite-dimensional
-laws implies convergence in `ProbabilityMeasure (PathSp T)`. -/
-theorem tendsto_of_tight_of_fdd {T : ℝ} {γ : Type*} {l : Filter γ}
-    (ν : γ → ProbabilityMeasure (PathSp T)) (νinf : ProbabilityMeasure (PathSp T))
-    (htight : ∃ s ∈ l, IsTightMeasureSet ((fun g => (ν g : Measure (PathSp T))) '' s))
-    (hfdd : ∀ I : Finset (Set.Icc (-T) T),
-      Tendsto (fun g => (ν g).map (resI I)) l
-        (𝓝 (νinf.map (resI I)))) :
-    Tendsto ν l (𝓝 νinf) := by
-  obtain ⟨s, hs, ht⟩ := htight
-  have ht' : IsTightMeasureSet
-      {((μ : ProbabilityMeasure (PathSp T)) : Measure (PathSp T)) | μ ∈ ν '' s} := by
-    convert ht using 1
-    ext x; simp
-  have hK := isCompact_closure_of_isTightMeasureSet ht'
-  refine hK.tendsto_nhds_of_unique_mapClusterPt
-    (mem_of_superset hs fun g hg => subset_closure (Set.mem_image_of_mem ν hg)) ?_
-  intro x _ hx
-  apply ProbabilityMeasure.toMeasure_injective
-  apply ext_of_fdd
-  intro I
-  have h1 := hx.continuousAt_comp
-    (ProbabilityMeasure.continuous_map (continuous_resI I)).continuousAt
-  have h2 := eq_of_nhds_neBot (h1.clusterPt.mono (hfdd I))
-  have h3 := congrArg (fun μ : ProbabilityMeasure (I → ℝ × ℝ) => (μ : Measure (I → ℝ × ℝ))) h2
-  simp only [ProbabilityMeasure.toMeasure_map] at h3
-  exact h3
-
 /-- The law of `rescaledPath · ε T` under `mu p`. -/
 def lawR (p : unitInterval) (ε T : ℝ) : ProbabilityMeasure (PathSp T) :=
   ⟨(mu p).map (fun X => rescaledPath X ε T),
@@ -543,42 +445,15 @@ def lawB {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMe
     ProbabilityMeasure (PathSp T) :=
   ⟨P'.map (bmLimitPath B α T), inferInstance⟩
 
-/-- **T1.10 + T1.0c**: `brownianlimit` follows from tightness and fdd convergence. -/
-theorem brownianlimit_of_tight_fdd (p : unitInterval) (T : ℝ)
-    {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P']
-    (B : Fin 4 → ℝ≥0 → Ω' → ℝ) (hB : ∀ i, IsBrownianReal (B i) P')
-    (F : BoundedContinuousFunction C(Set.Icc (-T) T, ℝ × ℝ) ℝ)
-    (htight : ∃ s ∈ 𝓝[>] (0 : ℝ),
-      IsTightMeasureSet ((fun ε => (mu p).map (fun X => rescaledPath X ε T)) '' s))
-    (hfdd : ∀ I : Finset (Set.Icc (-T) T),
-      Tendsto (fun ε => (lawR p ε T).map (resI I)) (𝓝[>] 0)
-        (𝓝 ((lawB P' B hB (alpha p) T).map (resI I)))) :
-    (∀ ε, AEStronglyMeasurable (fun X => F (rescaledPath X ε T)) (mu p)) ∧
-    Tendsto (fun ε => ∫ X, F (rescaledPath X ε T) ∂(mu p)) (𝓝[>] 0)
-      (𝓝 (∫ ω, F (bmLimitPath B (alpha p) T ω) ∂P')) := by
-  refine ⟨aestronglyMeasurable_F_rescaledPath p T F, ?_⟩
-  have hconv := tendsto_of_tight_of_fdd (fun ε => lawR p ε T) (lawB P' B hB (alpha p) T)
-    htight hfdd
-  rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto] at hconv
-  have h := hconv F
-  have e1 : ∀ ε, ∫ x, F x ∂((lawR p ε T : ProbabilityMeasure (PathSp T)) : Measure (PathSp T)) =
-      ∫ X, F (rescaledPath X ε T) ∂(mu p) := fun ε =>
-    integral_map (measurable_rescaledPath ε T).aemeasurable F.continuous.aestronglyMeasurable
-  have e2 : ∫ x, F x ∂((lawB P' B hB (alpha p) T : ProbabilityMeasure (PathSp T)) :
-      Measure (PathSp T)) = ∫ ω, F (bmLimitPath B (alpha p) T ω) ∂P' :=
-    integral_map (aemeasurable_bmLimitPath P' B hB (alpha p) T) F.continuous.aestronglyMeasurable
-  simp only [e1, e2] at h
-  exact h
-
 /-! ## Hypotheses supplied by other files (to be discharged in the final assembly) -/
 
-/-- The statement of **L12** `wordlength` (Statements.lean). -/
+/-- The statement of **L12** `wordlength` (as a hypothesis). -/
 def L12Stmt (p : unitInterval) : Prop :=
   ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ a : ℝ, 0 < a → ∀ n : ℕ, 1 ≤ n →
     mu p {X | ∃ i ∈ Finset.Icc 1 n, a * Real.sqrt n < ((window X 1 i).length : ℝ)} ≤
       ENNReal.ofReal (C₁ * Real.exp (-C₂ * a))
 
-/-- The statement of **L1** `pchivariance` (Statements.lean). -/
+/-- The statement of **L1** `pchivariance` (as a hypothesis). -/
 def L1Stmt (p : unitInterval) : Prop :=
   ((p : ℝ) ≤ 1 / 2 → chi p = 2 ∧
       Tendsto (fun n : ℕ => varD p n / n) atTop (𝓝 (1 - 2 * p))) ∧
@@ -591,7 +466,7 @@ lemma walk_add_sub (f : ℤ → ℤ) (a : ℤ) (m : ℕ) :
   induction m with
   | zero => simp
   | succ m ih =>
-    have h := Sheffield.Proved.walk_sub_walk f (a + 1 + m)
+    have h := Sheffield.walk_sub_walk f (a + 1 + m)
     rw [show a + 1 + (m : ℤ) - 1 = a + m by ring] at h
     have e : Finset.Ioc a (a + ((m + 1 : ℕ) : ℤ)) =
         insert (a + 1 + m) (Finset.Ioc a (a + m)) := by
@@ -647,8 +522,8 @@ theorem norm_Aint_sub_le {X : Seq} (hX : VC.NF X) (a : ℤ) (m : ℕ) :
   exact max_le h1 h2
 
 lemma norm_Aint_succ_sub_le (X : Seq) (j : ℤ) : ‖Aint X (j + 1) - Aint X j‖ ≤ 1 := by
-  have hD := Sheffield.Proved.walk_sub_walk (fun k => (Y X k).disc) (j + 1)
-  have hC := Sheffield.Proved.walk_sub_walk (fun k => (Y X k).cnt) (j + 1)
+  have hD := Sheffield.walk_sub_walk (fun k => (Y X k).disc) (j + 1)
+  have hC := Sheffield.walk_sub_walk (fun k => (Y X k).cnt) (j + 1)
   rw [add_sub_cancel_right] at hD hC
   have h1 : |((Dwalk X (j + 1) : ℝ) - Dwalk X j)| ≤ 1 := by
     rw [← Int.cast_sub]; unfold Dwalk; rw [hD]
@@ -724,7 +599,7 @@ def hor (ε T : ℝ) : ℕ := ⌈T / ε ^ 2⌉₊ + 1
 
 lemma rescaledPath_eq (X : Seq) {ε T : ℝ} (hε : 0 < ε) (t : Set.Icc (-T) T) :
     rescaledPath X ε T t = ε • linInterp (Aint X) ((t : ℝ) / ε ^ 2) :=
-  Sheffield.Proved.rescaledPath_apply X hε.ne' t
+  Sheffield.rescaledPath_apply X hε.ne' t
 
 lemma abs_div_le_hor {ε T : ℝ} (hε : 0 < ε) (t : Set.Icc (-T) T) :
     |(t : ℝ) / ε ^ 2| ≤ (hor ε T : ℝ) - 1 := by
@@ -761,7 +636,7 @@ theorem norm_rescaledPath_le {X : Seq} (hX : VC.NF X) {ε T : ℝ} (hε : 0 < ε
     (hosc _ hfl1 (by omega)) (hosc _ (by omega) hfl2)
   have h0 : ‖Aint X 0 - Aint X (-(N : ℤ))‖ ≤ c := hosc 0 (by omega) (by omega)
   have hA0 : Aint X 0 = 0 := by
-    obtain ⟨h1, h2⟩ := Sheffield.Proved.Cwalk_zero_Dwalk_zero X
+    obtain ⟨h1, h2⟩ := Sheffield.Cwalk_zero_Dwalk_zero X
     simp [Aint, h1, h2]
   rw [hA0, zero_sub, norm_neg] at h0
   rw [rescaledPath_eq X hε t, norm_smul, Real.norm_of_nonneg hε.le]
@@ -1593,18 +1468,9 @@ theorem brownianlimit_of_inputs (p : unitInterval) (T : ℝ) (hT : 0 < T)
     (∀ ε, AEStronglyMeasurable (fun X => F (rescaledPath X ε T)) (mu p)) ∧
     Tendsto (fun ε => ∫ X, F (rescaledPath X ε T) ∂(mu p)) (𝓝[>] 0)
       (𝓝 (∫ ω, F (bmLimitPath B (alpha p) T ω) ∂P')) :=
-  BM.brownianlimit_of_tight_charFun p T P' B hB F (BM.T1_tight p T hT (Sheffield.Proved.wordlength p))
+  BM.brownianlimit_of_tight_charFun p T P' B hB F (BM.T1_tight p T hT (Sheffield.wordlength p))
     (fun I L => by
       rw [BM.T1_charFun_bm T P' B hB hind (BM.alpha_nonneg _) I L]
       exact hwalk I L)
 
 end Sheffield.Proved
-
-#print axioms Sheffield.Proved.BM.T1_tight
-#print axioms Sheffield.Proved.BM.brownianlimit_of_tight_charFun
-#print axioms Sheffield.Proved.BM.charFun_pow_sub_gaussian_le
-#print axioms Sheffield.Proved.BM.ext_of_fdd
-#print axioms Sheffield.Proved.BM.iIndepFun_of_depOn
-
-#print axioms Sheffield.Proved.wordlength
-#print axioms Sheffield.Proved.BM.T1_charFun_bm

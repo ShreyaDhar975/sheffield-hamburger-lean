@@ -585,4 +585,24 @@ def ltFiltration {Ω E : Type*} [m : MeasurableSpace Ω] [MeasurableSpace E] (Z 
     omega
   le' n := iSup₂_le fun i _ => (hZ i).comap_le
 
+/-! ## Index lists, the limit path of T1, and the maximum of `|𝒟|` -/
+
+/-- The list of integers `a, a+1, …, b`. -/
+def segIdx (a b : ℤ) : List ℤ := (List.range (b - a + 1).toNat).map (fun i => a + i)
+
+open scoped Classical in
+/-- The limit path `t ↦ (B¹_{αt}, B²_t)` on `[-T, T]`, built from a two-sided Brownian motion.
+Four independent standard Brownian motions give the two coordinates on `t ≥ 0` (indices `0, 1`)
+and on `t ≤ 0` (indices `2, 3`). Junk value `0` when the path is not continuous (a null event). -/
+def bmLimitPath {Ω' : Type*} (B : Fin 4 → ℝ≥0 → Ω' → ℝ) (α T : ℝ) (ω : Ω') :
+    C(Set.Icc (-T) T, ℝ × ℝ) :=
+  let g : Set.Icc (-T) T → ℝ × ℝ := fun t =>
+    if 0 ≤ (t : ℝ) then (B 0 (Real.toNNReal (α * t)) ω, B 1 (Real.toNNReal t) ω)
+    else (B 2 (Real.toNNReal (α * -t)) ω, B 3 (Real.toNNReal (-t)) ω)
+  if h : Continuous g then ⟨g, h⟩ else 0
+
+/-- `max{|𝒟_j| : 1 ≤ j < nt}`, with value `0` for an empty range. -/
+def maxAbsD (X : Seq) (n : ℕ) (t : ℝ) : ℕ :=
+  (Finset.Ico 1 ⌈(n : ℝ) * t⌉₊).sup (fun j => (Dwalk X j).natAbs)
+
 end Sheffield

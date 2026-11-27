@@ -3,7 +3,7 @@ import SheffieldHamburger.Proofs.Variance
 /-!
 # P2 (`p.allmatched`): every symbol is matched, `μ`-a.s.
 
-Proof of `allmatched` from `Statements.lean` (statement copied verbatim).
+Proof of `allmatched` (P2).
 
 ## On-paper argument (a variant of the paper's, l.279-289)
 
@@ -805,7 +805,7 @@ open Sheffield
 
 /-- **P2** (`p.allmatched`, l.279). `μ`-a.s. every `m ∈ ℤ` has a (finite) match, so `φ` is an
 involution of `ℤ`. -/
-theorem allmatched (p : unitInterval) :
+theorem _root_.Sheffield.allmatched (p : unitInterval) :
     ∀ᵐ X ∂(mu p), ∀ m : ℤ, ∃ n, phi X m = some n ∧ phi X n = some m := by
   filter_upwards [AM.ae_not_Qf p, AM.ae_not_Rb p] with X hQ hR
   intro m
@@ -929,7 +929,7 @@ namespace Sheffield.Proved
 open Sheffield Sheffield.Proved.Var
 
 /-- **U4(c)** (l.468): `E[K] = ∞`. -/
-theorem lintegral_Ktime (p : unitInterval) : ∫⁻ X, (Ktime X : ℝ≥0∞) ∂(mu p) = ∞ := by
+theorem _root_.Sheffield.lintegral_Ktime (p : unitInterval) : ∫⁻ X, (Ktime X : ℝ≥0∞) ∂(mu p) = ∞ := by
   classical
   have hK : ∀ X, Ktime X = sInf {k : ℕ | Sw (k + 1) (AM.refl X) < 0} := by
     intro X

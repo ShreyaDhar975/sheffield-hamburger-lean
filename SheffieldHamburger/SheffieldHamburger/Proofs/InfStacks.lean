@@ -1,5 +1,5 @@
-import SheffieldHamburger.Statements
-import SheffieldHamburger.Statements2
+import SheffieldHamburger.Defs
+import SheffieldHamburger.DefsBlocksMaps
 import SheffieldHamburger.Proofs.AllMatched
 
 /-!
@@ -294,7 +294,7 @@ open scoped Classical in
 /-- **U3, part (a)** (l.309, deterministic). The burger stack of `X(m,n)` consists of the burgers
 `X(k)`, `k ∈ [m,n] ∩ X(-∞,n)`, in order of appearance. So `X(-∞,n)` restricted to `[m,n]` is the
 burger stack of `X(m,n)`. -/
-theorem window_burgers_eq_pastStack (X : Seq) (m n : ℤ) :
+theorem _root_.Sheffield.window_burgers_eq_pastStack (X : Seq) (m n : ℤ) :
     (window X m n).burgers =
       ((idxRange m n).filter (fun k => decide (k ∈ pastStack X n))).map (fun k => (X k).burgerOf) := by
   have h := IS.window_toWord_eq_unmatched X m n
@@ -316,7 +316,7 @@ theorem window_burgers_eq_pastStack (X : Seq) (m n : ℤ) :
 open scoped Classical in
 /-- **U3, part (b)** (l.309, deterministic). The order stack of `X(m,n)` consists of the orders
 `X(k)`, `k ∈ [m,n] ∩ X(m,∞)`, in order of appearance. -/
-theorem window_orders_eq_futureQueue (X : Seq) (m n : ℤ) :
+theorem _root_.Sheffield.window_orders_eq_futureQueue (X : Seq) (m n : ℤ) :
     (window X m n).orders =
       ((idxRange m n).filter (fun k => decide (k ∈ futureQueue X m))).map
         (fun k => (X k).demandOf) := by
@@ -339,7 +339,7 @@ theorem window_orders_eq_futureQueue (X : Seq) (m n : ℤ) :
 /-- **U3, part (c)** (l.309): the burger stack of `X(m,n)` only grows as `m` decreases, with new
 burgers added on the left; the order stack of `X(n,m)` only grows as `m` increases, with new
 orders added on the right. -/
-theorem window_stacks_monotone (X : Seq) (m n : ℤ) :
+theorem _root_.Sheffield.window_stacks_monotone (X : Seq) (m n : ℤ) :
     (window X m n).burgers <:+ (window X (m - 1) n).burgers ∧
       (window X n m).orders <+: (window X n (m + 1)).orders := by
   constructor
@@ -522,7 +522,7 @@ lemma Vo_one (X : Seq) (h : ∀ N : ℕ, ∃ k, cntW (segN X 1 k) ≤ -(N : ℤ)
 end IS
 
 /-- **U3, part (d)** (l.298): `μ`-a.s., for every `n`, `X(-∞,n)` and `X(n,∞)` are infinite. -/
-theorem infinite_stacks_ae (p : unitInterval) :
+theorem _root_.Sheffield.infinite_stacks_ae (p : unitInterval) :
     ∀ᵐ X ∂(mu p), ∀ n : ℤ, (pastStack X n).Infinite ∧ (futureQueue X n).Infinite := by
   filter_upwards [AM.bwd_unbdd p, AM.fwd_unbdd p] with X hb hf
   intro n
@@ -578,7 +578,7 @@ end IS
 /-- **U3, part (e)** (l.309): `μ`-a.s., `X(-∞,n)` is the limit of the burger stacks of `X(m,n)` as
 `m → -∞`: for each depth `i` (counted from the top), the `i`-th burger from the top of `X(m,n)` is
 eventually the `i`-th element of `X(-∞,n)`. -/
-theorem pastStack_limit (p : unitInterval) :
+theorem _root_.Sheffield.pastStack_limit (p : unitInterval) :
     ∀ᵐ X ∂(mu p), ∀ (n : ℤ) (i : ℕ), ∀ᶠ m in atBot,
       (window X m n).burgers.reverse[i]? = some (pastStackSeq X n i) := by
   filter_upwards [infinite_stacks_ae p] with X hX
@@ -605,7 +605,7 @@ theorem pastStack_limit (p : unitInterval) :
 
 /-- **U3, part (f)** (l.309): `μ`-a.s., `X(n,∞)` is the limit of the order stacks of `X(n,m)` as
 `m → ∞`. -/
-theorem futureQueue_limit (p : unitInterval) :
+theorem _root_.Sheffield.futureQueue_limit (p : unitInterval) :
     ∀ᵐ X ∂(mu p), ∀ (n : ℤ) (i : ℕ), ∀ᶠ m in atTop,
       (window X n m).orders[i]? = some (futureQueueSeq X n i) := by
   filter_upwards [infinite_stacks_ae p] with X hX

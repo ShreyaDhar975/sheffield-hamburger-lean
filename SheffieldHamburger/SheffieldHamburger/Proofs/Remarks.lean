@@ -1,14 +1,14 @@
-import SheffieldHamburger.Statements3
+import SheffieldHamburger.DefsRemarks
 import SheffieldHamburger.Proofs.Maps
 import SheffieldHamburger.Proofs.FinalT1
 import SheffieldHamburger.Proofs.L14
 import SheffieldHamburger.Proofs.Generalization
 
 /-!
-# Proofs of `Statements3.lean`
+# Further claims of the paper (Section 4 and smaller claims)
 
-Namespace `Sheffield.Proved`; every theorem has the same name and statement as in
-`Statements3.lean`. Reuses `Proofs/Maps.lean` (planar maps), `Proofs/Fractions2.lean` (L1),
+Statements and proofs of the claims whose definitions are in `DefsRemarks.lean`. The theorems are
+`Sheffield.X`; helper lemmas are in namespace `Sheffield.Proved`. Reuses `Proofs/Maps.lean` (planar maps), `Proofs/Fractions2.lean` (L1),
 `Proofs/L14.lean`, `Proofs/Brownian*.lean` (the `#F = o(√n)` estimate).
 -/
 
@@ -51,13 +51,24 @@ end SwapCycles
 
 /-! ## Loops (l.826-848) -/
 
-theorem tour_bijective {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.826**: for an arbitrary edge subset `T` the tour is a permutation of the darts, so its
+cycles (the loops) together cross every `Q`-edge exactly once. -/
+theorem _root_.Sheffield.tour_bijective {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.EdgeClosed T) : Function.Bijective (M.tour T) := by
   have h : ⇑(tourPerm M hM.2.1 T hT) = M.tour T := funext (tourPerm_apply M hM.2.1 T hT)
   rw [← h]
   exact (tourPerm M hM.2.1 T hT).bijective
 
-theorem flip_numLoops {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.834 (loop merging)**: replacing the edge of `e` by its dual (or the dual edge by the
+edge), i.e. flipping the diagonal of one quadrilateral, changes the loops as follows: if the two
+darts `e`, `α e` lie on different loops, the flip decreases the
+number of loops by one; if they lie on the same loop, it increases it by one.
+
+FAITHFULNESS NOTE: the paper flips, for each component `C_j` of `𝒯 \ L_0`, the diagonal of the last
+triangle of `L_0` adjacent to `C_j`, and says this joins one loop to `L_0`. The general flip
+statement is the combinatorial content: loops are cycles of the tour, and a diagonal flip
+composes the tour with a transposition of `e` and `α e`. -/
+theorem _root_.Sheffield.flip_numLoops {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.EdgeClosed T) (e : D) :
     let T₂ := symmDiff T {e, M.α e}
     (¬ (∃ k, (M.tour T)^[k] e = M.α e) → M.numLoops T₂ + 1 = M.numLoops T) ∧
@@ -120,12 +131,23 @@ theorem flip_numLoops {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     rw [hiff]
     exact ⟨h2, h1⟩
 
-theorem numLoops_eq_one_iff {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.834**: the merging procedure stops exactly at a single loop, which divides a spanning tree
+from a dual spanning tree: an edge subset has a single loop iff it is a spanning tree. -/
+theorem _root_.Sheffield.numLoops_eq_one_iff {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.EdgeClosed T) :
     M.numLoops T = 1 ↔ M.IsSpanningTree T :=
   ⟨spanning_of_loops_one M hM T hT, numLoops_spanningTree M hM T⟩
 
-theorem numLoops_eq_components {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.848**: every cluster (component of `T`) and every dual cluster (component of `T'`) has a
+unique loop tracing its outer boundary, except that the root loop `L_0` traces both an outer
+cluster and an outer dual cluster. Counted: `#loops = #components(T) + #components(T') - 1`.
+
+FAITHFULNESS NOTE: only this count is stated. The paper's structural claim (each loop `L ≠ L_0` is
+the outer boundary of exactly one cluster or one dual cluster, there are two types of loops
+according to which side the cluster lies on, and every cluster and dual cluster has a unique
+outer-boundary loop) is not formalized; it needs the inside/outside of a loop on the sphere,
+which the combinatorial setting does not provide directly (see `claims_not_stated.md`). -/
+theorem _root_.Sheffield.numLoops_eq_components {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.EdgeClosed T) :
     (M.numLoops T : ℤ) = M.numComponents T + M.dual.numComponents (Finset.univ \ T) - 1 := by
   obtain ⟨e1, e2⟩ := euler_pair M hM T hT
@@ -140,7 +162,9 @@ theorem numLoops_eq_components {D : Type*} [Fintype D] [DecidableEq D] (M : Comb
   push_cast at hsd'
   linarith
 
-theorem numLoops_add_numVertices {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.881 (combinatorial identity)**: for a fixed planar map and any edge subset `T`,
+`#loops(T) + #V = 2 #components(T) + #edges(T)`. -/
+theorem _root_.Sheffield.numLoops_add_numVertices {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.EdgeClosed T) :
     M.numLoops T + M.numVertices = 2 * M.numComponents T + T.card / 2 := by
   obtain ⟨e1, -⟩ := euler_pair M hM T hT
@@ -157,7 +181,19 @@ lemma rmk_numLoops_pos {D : Type*} [Fintype D] [DecidableEq D] [Nonempty D] (M :
     ⟨Quot.mk _ (Classical.arbitrary D)⟩
   exact Nat.one_le_iff_ne_zero.2 (Nat.card_ne_zero.2 ⟨hne, this⟩)
 
-theorem fk_selfdual_law (p : unitInterval) (hp0 : 0 < (p : ℝ)) (hp : (p : ℝ) < 1) (n : ℕ)
+/-- **l.881**: conditionally on the map `M`, the law of the edge set `T` (from the
+FK-weighted map law of l.878-881) is the self-dual Fortuin-Kasteleyn random-cluster measure on
+`M`: `P(T | M) ∝ q^{#components(T)} (√q)^{#edges(T)}`, with `√q = 2p/(1-p)`.
+
+Formalization: for `p ∈ (0,1)`, `q = (2p/(1-p))^2` and every fixed rooted planar map `(M, r)` with
+`n ≥ 1` edges there is a constant `c` (depending on `M`, `r`) such that the conditional probability
+that the word `X(1)…X(2n)` (given `X(1,2n) = ∅`) encodes `(M, r, T)` is
+`c · q^{#comp(T)} · √q^{#edges(T)}` for every edge subset `T`.
+
+FAITHFULNESS NOTE: the FK random-cluster weight of `T` is `y^{|T|} q^{k(T)}`, and the self-dual
+point of a planar map is `y = √q`. The paper's further remark that this model "is in turn related to
+the critical `q`-state Potts model" is background (see `Conjectures.lean`). -/
+theorem _root_.Sheffield.fk_selfdual_law (p : unitInterval) (hp0 : 0 < (p : ℝ)) (hp : (p : ℝ) < 1) (n : ℕ)
     (hn : 1 ≤ n) (M : CombMap (Fin (2 * n))) (r : Fin (2 * n)) (hM : M.IsPlanar) :
     ∃ c : ℝ≥0∞, ∀ T : Finset (Fin (2 * n)), M.EdgeClosed T →
       ProbabilityTheory.cond (mu p) {X | reduce (segment X 1 (2 * n)) = Reduced.empty}
@@ -195,24 +231,31 @@ theorem fk_selfdual_law (p : unitInterval) (hp0 : 0 < (p : ℝ)) (hp : (p : ℝ)
 
 /-! ## Worked examples -/
 
-theorem example_forward :
+/-- **l.200-212**: the reduced words `X(1,k)`, `k = 1, …, 9`, of the forward example. -/
+theorem _root_.Sheffield.example_forward :
     (List.range 9).map (fun k => reduce (exampleWord.take (k + 1))) =
       [⟨[], [.C]⟩, ⟨[], [.C, .H]⟩, ⟨[], [.H]⟩, ⟨[.ord .C], [.H]⟩, ⟨[.ord .C], []⟩,
         ⟨[.ord .C, .ord .C], []⟩, ⟨[.ord .C, .ord .C], [.C]⟩, ⟨[.ord .C, .ord .C, .ord .H], [.C]⟩,
         ⟨[.ord .C, .ord .C, .ord .H], [.C, .H]⟩] := by
   decide
 
-theorem example_backward :
+/-- **l.223-235**: the reduced words `X(-k,0)`, `k = 0, …, 8`, of the backward example. -/
+theorem _root_.Sheffield.example_backward :
     (List.range 9).map (fun k => reduce (exampleBackward.take (k + 1)).reverse) =
       [⟨[.ord .C], []⟩, ⟨[.ord .C], [.H]⟩, ⟨[.ord .C], [.H, .H]⟩, ⟨[], [.H, .H]⟩,
         ⟨[.flex], [.H, .H]⟩, ⟨[.ord .C, .flex], [.H, .H]⟩, ⟨[.ord .C], [.H, .H]⟩,
         ⟨[], [.H, .H]⟩, ⟨[], [.C, .H, .H]⟩] := by
   decide
 
-theorem example_matches : (matchRun exampleWord).pairs = [(0, 2), (1, 4)] := by
+/-- **l.277**: in the forward example, the matches inside `{1, …, 9}` are exactly `φ(3) = 1` and
+`φ(5) = 2` (0-indexed: `(0, 2)` and `(1, 4)`); all other symbols are matched outside. -/
+theorem _root_.Sheffield.example_matches : (matchRun exampleWord).pairs = [(0, 2), (1, 4)] := by
   decide
 
-theorem figure_words :
+/-- **l.810, l.845**: the two figure words are valid encodings: words of length `2n = 32` with
+`W̄ = ∅`; the first has no `F` (a spanning tree), the second has `5` symbols `F` (so its map has
+`6` loops by `encodes_statistics`). -/
+theorem _root_.Sheffield.figure_words :
     (figureTreeWord.length = 32 ∧ Sym.flex ∉ figureTreeWord ∧
         reduce figureTreeWord = Reduced.empty) ∧
       (figureLoopsWord.length = 32 ∧ figureLoopsWord.count .flex = 5 ∧
@@ -221,7 +264,9 @@ theorem figure_words :
 
 /-! ## Parameter relations -/
 
-theorem phase_transition_q (q : ℝ) (hq : 0 ≤ q) :
+/-- **Abstract l.133**: under `p = √q/(2+√q)` the phase transition `p = 1/2` is at `q = 4`, and
+`p < 1/2` iff `q < 4`. -/
+theorem _root_.Sheffield.phase_transition_q (q : ℝ) (hq : 0 ≤ q) :
     (Real.sqrt q / (2 + Real.sqrt q) = 1 / 2 ↔ q = 4) ∧
       (Real.sqrt q / (2 + Real.sqrt q) < 1 / 2 ↔ q < 4) := by
   have hs0 : 0 ≤ Real.sqrt q := Real.sqrt_nonneg q
@@ -239,7 +284,17 @@ theorem phase_transition_q (q : ℝ) (hq : 0 ≤ q) :
     · intro h; nlinarith
     · intro h; nlinarith
 
-theorem dms_parameters (κ : ℝ) (hκ : 4 < κ) (hκ8 : κ ≤ 8) :
+/-- **l.921 (footnote)**: the parameter matching of Duplantier-Miller-Sheffield. For
+`κ ∈ (4, 8]`, put `q = 2 + 2 cos(8π/κ)`, `γ = √(16/κ)` and `p = √q/(2+√q)`. Then
+`q ∈ [0, 4)`, `γ ∈ [√2, 2)`, `p ∈ [0, 1/2)`; `κ = 8` corresponds to `p = 0`. Moreover
+`p/(1-p) = -cos(4π/κ)`, and this is the correlation of the two coordinates `L = (B² + B¹)/2`,
+`R = (B² - B¹)/2` of the limit of Theorem T1 (`Var B¹_t = α t`, `α = 1 - 2p`), which is
+`(1-α)/(1+α)`.
+
+FAITHFULNESS NOTE: the footnote only lists the relations and ranges; that the ranges correspond
+and the correlation identity are elementary consequences that we state explicitly (the DMS theorem
+itself, identifying the limit with CLE-decorated LQG, is background, see `Conjectures.lean`). -/
+theorem _root_.Sheffield.dms_parameters (κ : ℝ) (hκ : 4 < κ) (hκ8 : κ ≤ 8) :
     let q := 2 + 2 * Real.cos (8 * Real.pi / κ)
     let γ := Real.sqrt (16 / κ)
     let p := Real.sqrt q / (2 + Real.sqrt q)
@@ -582,7 +637,24 @@ lemma rmk_vert_inl_iff (x y : D ⊕ D) :
 
 end Tri
 
-theorem triangulation_spec {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **U9, part (d)** (l.808, triangulation). For a planar map `M` and *any* edge subset `T` (with
+`T'` the duals of the edges not in `T`), the map `T ∪ T' ∪ Q` is a planar triangulation:
+1. it is a planar map;
+2. every face has degree `3`;
+3. it has `2n` faces and `3n` edges, where `n = #edges(M)`;
+4. its vertex set is `V ∪ F`: it has `#V + #F` vertices, and two `Q`-darts lie at the same vertex
+   of the triangulation iff they lie at the same vertex of `Q`;
+5. each triangle contains exactly one edge of `T ∪ T'` (and hence two edges of `Q`);
+6. the `T`-diagonal of an edge `d ∈ T` starts at the vertex of `d` (the vertex of the `Q`-dart
+   `inl d`), and the `T'`-diagonal of an edge `d ∉ T` starts at the face vertex of the `Q`-dart
+   `inr d`.
+
+FAITHFULNESS NOTE: the paper states this for a spanning tree `T` (l.808), and uses it for an
+arbitrary edge subset at l.826-830 ("the set `𝒯` of triangles in `T ∪ T' ∪ Q`"). We state it for
+an arbitrary edge subset, which covers both. The triangulation is built combinatorially (a
+rotation system), which is our standing replacement for "embedded in the sphere". Brute-force
+checked for all planar maps with at most 4 edges and all edge subsets. -/
+theorem _root_.Sheffield.triangulation_spec {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.EdgeClosed T) :
     (M.tri T).IsPlanar ∧
       (∀ x, Function.minimalPeriod (M.tri T).facePerm x = 3) ∧
@@ -663,7 +735,20 @@ theorem triangulation_spec {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap 
     rw [rmk_sameCycle_iff]
     exact EqvGen.symm _ _ (EqvGen.rel _ _ (by rw [rmk_tri_σ_R, if_neg hd]))
 
-theorem tour_triangles {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **U9, part (e)** (l.808, l.826). The tour passes through the triangles of `T ∪ T' ∪ Q` one at a
+time, crossing only `Q`-edges. The tour is at dart `d` when it crosses the `Q`-edge of the corner
+between `σ⁻¹ d` and `d`, i.e. the `Q`-edge `{inl (σ⁻¹ d), inr (σ⁻¹ d)}` (in the convention of
+`CombMap.quad` the `Q`-edge of `e` sits in the corner between `e` and `σ e`). Then:
+1. the step from `d` to `tour d` goes through one triangle, which contains both `Q`-edges (the
+   triangle of the face dart `inl (inr (σ⁻¹ d))` contains the vertex dart `inl (inl (σ⁻¹ (tour d)))`);
+2. its third edge is the diagonal (`T`- or `T'`-edge) of the edge of `d`, so the tour never crosses
+   an edge of `T` or `T'`, and the triangle lies in the quadrilateral of the edge of `d`;
+3. different steps go through different triangles, and every triangle is the triangle of some
+   step: each triangle is traversed exactly once.
+
+FAITHFULNESS NOTE: stated for an arbitrary edge subset (the loops of l.826); for a spanning tree the
+tour is a single cycle (`tour_single_cycle`), which is the situation of l.808. -/
+theorem _root_.Sheffield.tour_triangles {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.EdgeClosed T) :
     (∀ d, ((M.tri T).facePerm).SameCycle (.inl (.inr (M.σ⁻¹ d)))
         (.inl (.inl (M.σ⁻¹ (M.tour T d))))) ∧
@@ -761,7 +846,11 @@ lemma rmk_varD_littleO (p : unitInterval) (h : Tendsto (fun n : ℕ => varD p n 
   · filter_upwards [eventually_ge_atTop 1] with n hn h0
     exact absurd h0 (Nat.cast_ne_zero.2 (by omega))
 
-theorem phase_transition (p : unitInterval) :
+/-- **Abstract (l.133), l.159, l.350: the phase transition at `p = 1/2`.** `α = 0` iff
+`p ≥ 1/2`. If `p ≥ 1/2` there are no macroscopic inventory imbalances: `n^{-1/2} max_{j<nt} |𝒟_j|
+→ 0` in probability, while `Var[𝒞_n] = n`. If `p < 1/2` the imbalance is diffusive:
+`Var[𝒟_n]/n → 1 - 2p > 0`. -/
+theorem _root_.Sheffield.phase_transition (p : unitInterval) :
     (alpha p = 0 ↔ 1 / 2 ≤ (p : ℝ)) ∧
       (1 / 2 ≤ (p : ℝ) → ∀ t : ℝ, 0 < t →
         TendstoInMeasure (mu p) (fun (n : ℕ) X => (maxAbsD X n t : ℝ) / Real.sqrt n) atTop
@@ -776,7 +865,16 @@ theorem phase_transition (p : unitInterval) :
   · exact zerovariancemeansmaximumdnsmall p (rmk_varD_littleO p ((pchivariance p).2 hp).2) t ht
   · exact ((pchivariance p).1 hp.le).2
 
-theorem contours_identical (p : unitInterval) :
+/-- **l.906**: the tree and dual tree contour walks (whose branches are `X(-∞,n)` and `X(n,∞)`)
+differ by `𝒟`: `hContour - cContour = 𝒟` and `hContour + cContour = 𝒞` (up to `F` symbols of `Y`,
+a null event). Hence for `p ≥ 1/2` the rescaled tree and dual tree contours are asymptotically
+identical: `n^{-1/2} max_{j<nt} |hContour_j - cContour_j| → 0` in probability.
+
+FAITHFULNESS NOTE: the paper phrases the conclusion as "the spanning tree and the dual spanning tree
+converge in law to a.s. identical continuum random trees". The identification of the limit with a
+continuum random tree (coded by Brownian motion) is the standard coding of trees by contour
+functions and is not formalized; we state the convergence of the difference of the contours. -/
+theorem _root_.Sheffield.contours_identical (p : unitInterval) :
     (∀ X n, Dwalk X n = hContour X n - cContour X n) ∧
       (∀ X n, (∀ k, Y X k ≠ .flex) → Cwalk X n = hContour X n + cContour X n) ∧
       (1 / 2 ≤ (p : ℝ) → ∀ t : ℝ, 0 < t →
@@ -806,7 +904,12 @@ theorem contours_identical (p : unitInterval) :
     rw [hfun]
     exact (phase_transition p).2.1 hp t ht
 
-theorem flex_count_small (p : unitInterval) (hp : (p : ℝ) < 1 / 2) :
+/-- **l.752, l.758**: if `p < 1/2`, the number of `F` symbols in `X(1,n)` is `o(√n)`, in
+expectation (hence with probability tending to one).
+
+FAITHFULNESS NOTE: the paper says "with probability tending to 1"; the expectation form is
+stronger. -/
+theorem _root_.Sheffield.flex_count_small (p : unitInterval) (hp : (p : ℝ) < 1 / 2) :
     Tendsto (fun n : ℕ => (∫ X, ((window X 1 n).toWord.count .flex : ℝ) ∂(mu p)) / Real.sqrt n)
       atTop (𝓝 0) ∧
       TendstoInMeasure (mu p)
@@ -849,7 +952,8 @@ theorem flex_count_small (p : unitInterval) (hp : (p : ℝ) < 1 / 2) :
 
 /-! ## l.378: `φ(0) = -J` on `X(0) = F` -/
 
-theorem phi_zero_of_flex (X : Seq) (hX : X 0 = .flex)
+/-- **l.378**: on the event `X(0) = F` (and `J < ∞`), `φ(0) = -J`. -/
+theorem _root_.Sheffield.phi_zero_of_flex (X : Seq) (hX : X 0 = .flex)
     (hJ : ∃ j : ℕ, 1 ≤ j ∧ (window X (-(j : ℤ)) (-1)).burgers ≠ []) :
     phi X 0 = some (-(Jtime X : ℤ)) := by
   have hJmem : Jtime X ∈ {j : ℕ | 1 ≤ j ∧ (window X (-(j : ℤ)) (-1)).burgers ≠ []} :=
@@ -1001,7 +1105,10 @@ lemma rmk_foldl_orders (vs : List Sym) (hv : ∀ s ∈ vs, s.isBurger = false) :
       · have e : r.step (.order c) = ⟨r.orders, l'⟩ := by simp [Reduced.step, Reduced.fill, hx]
         rw [e]; exact removed _ y l' hx
 
-theorem bottleneck_word_shape (u v : List Sym) (hu : ∀ s ∈ u, s.isBurger = true)
+/-- **l.580**: if `u` consists of `m` burgers and `v` of `m` orders, then `\overline{uv}` is a
+sequence of orders of one type (`c` or `h`) followed by a same-length sequence of burgers of the
+opposite type. -/
+theorem _root_.Sheffield.bottleneck_word_shape (u v : List Sym) (hu : ∀ s ∈ u, s.isBurger = true)
     (hv : ∀ s ∈ v, s.isBurger = false) (hlen : u.length = v.length) :
     ∃ (b : Burger) (k : ℕ), reduce (u ++ v) = ⟨List.replicate k (.ord b), List.replicate k b.swap⟩ := by
   obtain ⟨hu1, hu2⟩ := rmk_foldl_burgers u hu Reduced.empty
@@ -1518,7 +1625,21 @@ lemma rmk_euler_count (hM : M.IsPlanar) (T : Finset D) (hT : M.IsSpanningTree T)
 
 end ExploreEuler
 
-theorem explored_simply_connected {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.814, simple connectivity of `U_k`.** Let `T` be a spanning tree and `N = 2n` the number of
+darts. Then:
+1. every triangle is traversed at exactly one time `i < N`;
+2. consecutive triangles share an edge (the `Q`-edge crossed between them), so both `U_k` and its
+   complement are connected through shared edges;
+3. for `1 ≤ k < N` the closure of `U_k` has Euler characteristic `V - E + F = 1`, and at `k = N`
+   (the whole sphere) it is `2`.
+
+FAITHFULNESS NOTE: "simply connected" is replaced by its combinatorial content. A union of
+triangles of a sphere triangulation that is connected, has connected complement and Euler
+characteristic `1` is a closed disk (possibly pinched); the step from these combinatorial facts to
+topological simple connectivity (Alexander duality / Jordan-Schoenflies) is not formalized. The
+paper says "for all `k`"; at `k = 0` the region is empty and at `k = N` it is the sphere.
+Brute-force checked for all tree-rooted planar maps with at most 4 edges. -/
+theorem _root_.Sheffield.explored_simply_connected {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.IsSpanningTree T) (r : D) :
     (∀ f : Fac (M.tri T), ∃! i, i < Fintype.card D ∧ M.stepTri T r i = f) ∧
       (∀ i, ∃ x, (Quot.mk _ x : Fac (M.tri T)) = M.stepTri T r i ∧
@@ -1660,7 +1781,10 @@ lemma rmk_measurable_Kfun : Measurable rmkKfun :=
       ((List.range (((k : ℤ) + 1) - 1 + 1).toNat).map (fun i => c ((1 : ℤ) + i))).sum < 0})
     (fun k => measurableSet_lt (rmk_measurable_listSum _) measurable_const)
 
-theorem cnt_law (p : unitInterval) :
+/-- **l.282, l.347, l.468**: the count walk is a simple random walk regardless of `p`: the
+increments `𝒞(X(n)) = ±1` are i.i.d. fair signs. Consequently the law of `K` (l.468) does not
+depend on `p`. -/
+theorem _root_.Sheffield.cnt_law (p : unitInterval) :
     (mu p).map (fun X n => (X n).cnt) = Measure.infinitePi (fun _ : ℤ => pmOneLaw) ∧
       ∀ q : unitInterval, (mu p).map Ktime = (mu q).map Ktime := by
   have hmap : ∀ p : unitInterval,
@@ -1679,7 +1803,10 @@ theorem cnt_law (p : unitInterval) :
   rw [hK, ← Measure.map_map rmk_measurable_Kfun hc, ← Measure.map_map rmk_measurable_Kfun hc,
     hmap p, hmap q]
 
-theorem p_zero_walk (p : unitInterval) (hp : (p : ℝ) = 0) :
+/-- **l.329, l.347**: when `p = 0`, `Y = X` a.s. and the steps `(𝒟(n), 𝒞(n))` are i.i.d. uniform
+on `{±1}²`: `A_n` is a simple random walk on `{x + y even}`, and `𝒟_n`, `𝒞_n` are independent
+simple random walks. -/
+theorem _root_.Sheffield.p_zero_walk (p : unitInterval) (hp : (p : ℝ) = 0) :
     (∀ᵐ X ∂(mu p), ∀ n, Y X n = X n) ∧
       (mu p).map (fun X n => ((X n).disc, (X n).cnt)) =
         Measure.infinitePi (fun _ : ℤ => diagStepLaw) := by

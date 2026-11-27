@@ -171,8 +171,24 @@ lemma telescope (W g : ℕ → ℝ≥0∞) (m : ℝ≥0∞) (h : ∀ n, 1 ≤ n 
 
 end foster
 
-/-- **L4** (`l.finiteexpectationtozero`). Statement verbatim from `Statements.lean`. -/
-theorem foster_lyapunov {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] {P : Measure Ω}
+/-- **L4** (`l.finiteexpectationtozero`, l.437, a Foster–Lyapunov criterion). Let `Z_1, Z_2, …`
+be i.i.d. Let `𝒵_n ∈ ℕ` (`n ≥ 1`) be adapted to `ℱ_n = σ(Z_1, …, Z_n)`. Assume:
+1. `E[𝒵_1] < ∞`;
+2. for each `k > 0` there is `p_k > 0` with `P[𝒵_{n+1} = 0 | ℱ_n] ≥ p_k` on `{𝒵_n = k}`;
+3. there are `C, c > 0` with `E[𝒵_{n+1} - 𝒵_n | ℱ_n] ≤ -c` on `{𝒵_n ≥ C}`;
+4. there is `b` with `E[𝒵_{n+1} | ℱ_n] < b` on `{𝒵_n < C}`.
+Then `min{n : 𝒵_n = 0}` is a.s. finite and has finite expectation.
+
+FAITHFULNESS NOTE (typo corrections): the paper conditions on `Z_1, …, Z_k` in items 2 and 3.
+This must be `Z_1, …, Z_n`. The proof's `δ^{k-1}` should be `(1-δ)^{k-1}`, and
+`β = (C+c)/c` should be `(b+c)/c`. Those are proof-only typos.
+
+FAITHFULNESS NOTE (formulation): the conditional statements are given in the equivalent
+"integrated over every `A ∈ ℱ_n`" form, with `lintegral` for these `ℕ`-valued (possibly
+non-integrable) variables. This avoids Mathlib's junk value `condExp = 0` for non-integrable
+functions. Item 3 is written as `E[𝒵_{n+1} 1_A] + c P(A) ≤ E[𝒵_n 1_A]`. Item 4 is relaxed from
+`< b` to `≤ b`, which makes the hypothesis weaker and the statement stronger. -/
+theorem _root_.Sheffield.foster_lyapunov {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] {P : Measure Ω}
     [IsProbabilityMeasure P] (Z : ℕ → Ω → E) (hZ : ∀ i, Measurable (Z i))
     (hind : iIndepFun Z P) (hid : ∀ i, IdentDistrib (Z i) (Z 0) P P)
     (𝒵 : ℕ → Ω → ℕ) (hadapt : ∀ n, Measurable[ltFiltration Z hZ n] (𝒵 n))

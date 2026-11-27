@@ -1,11 +1,11 @@
-import SheffieldHamburger.Statements2
+import SheffieldHamburger.DefsBlocksMaps
 import SheffieldHamburger.Proofs.Reduction
 import SheffieldHamburger.Proofs.Easy2
 
 /-!
 # Section 4: combinatorial maps (U8, U9, U10, U11 b-d)
 
-Proofs of all Section-4 statements of `Statements2.lean` about combinatorial maps (U8-U12), and
+Proofs of all Section-4 statements about combinatorial maps (U8-U12), and
 of `fk_weight_map` (U13c, using `fk_weight_word` from `Proofs/Easy2.lean`). The plans for U10,
 U11, U12 are in the section headers below.
 
@@ -671,7 +671,7 @@ open MapAux
 /-! ## U9 (a): the dual map -/
 
 /-- **U9, part (a)**: the dual of a planar map is planar. -/
-theorem dual_isPlanar {D : Type*} [Fintype D] (M : CombMap D) (hM : M.IsPlanar) :
+theorem _root_.Sheffield.dual_isPlanar {D : Type*} [Fintype D] (M : CombMap D) (hM : M.IsPlanar) :
     M.dual.IsPlanar := by
   obtain ⟨hfp, hinv, hconn, heul⟩ := hM
   have hV : M.dual.numVertices = M.numFaces := rfl
@@ -732,7 +732,7 @@ lemma euler_pair {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
 
 /-- **U9, part (b)** (l.808): if `T` is a spanning tree of `M`, then the duals of the edges not in
 `T` form a spanning tree `T'` of `M'`. -/
-theorem dual_spanningTree {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+theorem _root_.Sheffield.dual_spanningTree {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.IsSpanningTree T) :
     M.dual.IsSpanningTree (Finset.univ \ T) := by
   obtain ⟨hTe, hc, hcard⟩ := hT
@@ -755,8 +755,12 @@ theorem dual_spanningTree {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D
     omega
 
 /-- **U9, part (c)** (l.808): the path determined by `T` and `T'` crosses each edge of `Q` (i.e.
-visits each dart) exactly once before returning to its start. -/
-theorem tour_single_cycle {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+visits each dart) exactly once before returning to its start.
+
+FAITHFULNESS NOTE: the paper also says that `T ∪ T' ∪ Q` is a triangulation with each triangle
+containing two `Q`-edges. We do not construct this triangulation. Its content that matters
+(the path passes through each triangle once, so through each `Q`-edge once) is this statement. -/
+theorem _root_.Sheffield.tour_single_cycle {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.IsSpanningTree T) (r : D) :
     (M.tour T)^[Fintype.card D] r = r ∧ ∀ d, ∃ i < Fintype.card D, (M.tour T)^[i] r = d := by
   obtain ⟨hTe, hc, hcard⟩ := hT
@@ -826,7 +830,6 @@ variable {D : Type*} (M : CombMap D)
 @[simp] lemma quad_σ_inr (d : D) : M.quad.σ (.inr d) = .inr (M.σ⁻¹ (M.α d)) := rfl
 @[simp] lemma quad_α_inl (d : D) : M.quad.α (.inl d) = .inr d := rfl
 @[simp] lemma quad_α_inr (d : D) : M.quad.α (.inr d) = .inl d := rfl
-
 lemma quad_σ_isLeft (x : D ⊕ D) : (M.quad.σ x).isLeft = x.isLeft := by cases x <;> rfl
 lemma quad_α_isLeft (x : D ⊕ D) : (M.quad.α x).isLeft = !x.isLeft := by cases x <;> rfl
 lemma quad_fp (x : D ⊕ D) : M.quad.α x ≠ x := by cases x <;> simp
@@ -932,7 +935,7 @@ end Quad
 /-- **U8, part (a)** (l.791). For a planar map `M` with `n` edges, `Q(M)` is a planar map whose
 faces are all quadrilaterals, with exactly `n` faces (one per edge of `M`) and `V + F` vertices.
 It is bipartite: every `Q`-edge joins a vertex of `M` (`inl` side) to a face of `M` (`inr` side). -/
-theorem quad_isPlanar {D : Type*} [Fintype D] (M : CombMap D) (hM : M.IsPlanar) :
+theorem _root_.Sheffield.quad_isPlanar {D : Type*} [Fintype D] (M : CombMap D) (hM : M.IsPlanar) :
     M.quad.IsPlanar ∧
       (∀ x, Function.minimalPeriod (fun y => M.quad.σ (M.quad.α y)) x = 4) ∧
       M.quad.numFaces = M.numEdges ∧
@@ -952,7 +955,7 @@ theorem quad_isPlanar {D : Type*} [Fintype D] (M : CombMap D) (hM : M.IsPlanar) 
 
 /-- **U8, part (b)** (l.148): `M ↦ Q(M)` is injective on rooted planar maps up to isomorphism. The
 root of `Q(M)` is the `Q`-dart at the root vertex in the root corner. -/
-theorem quad_injective {D D' : Type*} [Fintype D] [Fintype D'] (M : CombMap D) (M' : CombMap D')
+theorem _root_.Sheffield.quad_injective {D D' : Type*} [Fintype D] [Fintype D'] (M : CombMap D) (M' : CombMap D')
     (hM : M.IsPlanar) (hM' : M'.IsPlanar) (r : D) (r' : D')
     (h : CombMap.RIso M.quad (.inl r) ∅ M'.quad (.inl r') ∅) : CombMap.RIso M r ∅ M' r' ∅ := by
   obtain ⟨e, hσ, hα, hr, -⟩ := h
@@ -1008,7 +1011,7 @@ theorem quad_injective {D D' : Type*} [Fintype D] [Fintype D'] (M : CombMap D) (
 /-- **U8, part (c)** (l.148): every rooted bipartite planar quadrangulation is `Q(M)` for some
 rooted planar map `M` (with half as many darts). The root vertex of the quadrangulation becomes a
 vertex of `M`. -/
-theorem quad_surjective {D' : Type*} [Fintype D'] (Q : CombMap D') (hQ : Q.IsPlanar)
+theorem _root_.Sheffield.quad_surjective {D' : Type*} [Fintype D'] (Q : CombMap D') (hQ : Q.IsPlanar)
     (h4 : ∀ x, Function.minimalPeriod (fun y => Q.σ (Q.α y)) x = 4)
     (hbip : ∃ c : D' → Bool, (∀ x, c (Q.σ x) = c x) ∧ ∀ x, c (Q.α x) ≠ c x) (r' : D') :
     ∃ (M : CombMap (Fin (Fintype.card D' / 2))) (r : Fin (Fintype.card D' / 2)),
@@ -1622,7 +1625,7 @@ end Mullin
 
 /-- **U10, part (a)** (l.810-812): the Mullin word of a tree-rooted planar map with `n` edges is a
 word of length `2n` in `{C, H, c, h}` with `W̄ = ∅`. -/
-theorem mullinWord_spec {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+theorem _root_.Sheffield.mullinWord_spec {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (r : D) (T : Finset D) (hT : M.IsSpanningTree T) :
     (M.mullinWord r T).length = 2 * M.numEdges ∧ Sym.flex ∉ M.mullinWord r T ∧
       reduce (M.mullinWord r T) = Reduced.empty := by
@@ -1641,7 +1644,7 @@ theorem mullinWord_spec {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
 burger is added when the tour first visits the edge and ordered when it visits it the second time:
 positions `i < j` are matched in the word iff the darts visited at times `i` and `j` are the two
 darts of one edge. -/
-theorem mullinWord_match_iff {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+theorem _root_.Sheffield.mullinWord_match_iff {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (r : D) (T : Finset D) (hT : M.IsSpanningTree T) (i j : ℕ)
     (hj : j < Fintype.card D) :
     FinMatch (M.mullinWord r T) i j ↔ i < j ∧ (M.tour T)^[j] r = M.α ((M.tour T)^[i] r) := by
@@ -1809,7 +1812,7 @@ lemma mullin_iso {D D' : Type*} [Fintype D] [DecidableEq D] [Fintype D']
     exact hmemT n hn
 
 /-- **U10, part (b)** (l.812): the Mullin word determines the tree-rooted map up to isomorphism. -/
-theorem mullinWord_injective {D D' : Type*} [Fintype D] [DecidableEq D] [Fintype D']
+theorem _root_.Sheffield.mullinWord_injective {D D' : Type*} [Fintype D] [DecidableEq D] [Fintype D']
     [DecidableEq D'] (M : CombMap D) (M' : CombMap D') (hM : M.IsPlanar) (hM' : M'.IsPlanar)
     (r : D) (r' : D') (T : Finset D) (T' : Finset D') (hT : M.IsSpanningTree T)
     (hT' : M'.IsSpanningTree T') (h : M.mullinWord r T = M'.mullinWord r' T') :
@@ -1821,7 +1824,7 @@ theorem mullinWord_injective {D D' : Type*} [Fintype D] [DecidableEq D] [Fintype
 isomorphism. With parts (a) and (b), this says `Encodes` is a bijection between isomorphism
 classes of rooted planar maps with `n` edges and an edge subset, and words of length `2n` in `Θ`
 with `W̄ = ∅`. -/
-theorem encodes_injective {D D' : Type*} [Fintype D] [DecidableEq D] [Fintype D']
+theorem _root_.Sheffield.encodes_injective {D D' : Type*} [Fintype D] [DecidableEq D] [Fintype D']
     [DecidableEq D'] (M : CombMap D) (M' : CombMap D') (hM : M.IsPlanar) (hM' : M'.IsPlanar)
     (r : D) (r' : D') (T : Finset D) (T' : Finset D') (hT : M.EdgeClosed T)
     (hT' : M'.EdgeClosed T') (w : List Sym) (h : M.Encodes r T w) (h' : M'.Encodes r' T' w) :
@@ -1858,7 +1861,7 @@ lemma resolveWord_of_no_flex (w : List Sym) (hw : Sym.flex ∉ w) : resolveWord 
 
 /-- **U11, part (d)** (l.843): if `T` is a spanning tree, its word is its Mullin word (no `F`).
 So U11 extends U10. -/
-theorem encodes_spanningTree {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+theorem _root_.Sheffield.encodes_spanningTree {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (r : D) (T : Finset D) (hT : M.IsSpanningTree T) :
     M.Encodes r T (M.mullinWord r T) := by
   obtain ⟨-, hF, hred⟩ := mullinWord_spec M hM r T hT
@@ -2289,8 +2292,11 @@ lemma word_matching (w : List Sym) (hw : Sym.flex ∉ w) (hred : reduce w = Redu
 lemma burger_ne_H : ∀ b : Burger, ¬ b = .H → b = .C := by decide
 
 /-- **U10, part (c)** (l.812): every word of length `2n ≥ 2` in `{C, H, c, h}` with `W̄ = ∅` is the
-Mullin word of a tree-rooted planar map with `n` edges. -/
-theorem mullinWord_surjective (n : ℕ) (hn : 1 ≤ n) (w : List Sym) (hlen : w.length = 2 * n)
+Mullin word of a tree-rooted planar map with `n` edges.
+
+FAITHFULNESS NOTE: combinatorial maps cannot represent the map with one vertex and no edges, so we
+take `n ≥ 1`. The case `n = 0` (that map and the empty word) is trivial. -/
+theorem _root_.Sheffield.mullinWord_surjective (n : ℕ) (hn : 1 ≤ n) (w : List Sym) (hlen : w.length = 2 * n)
     (hF : Sym.flex ∉ w) (hred : reduce w = Reduced.empty) :
     ∃ (M : CombMap (Fin (2 * n))) (r : Fin (2 * n)) (T : Finset (Fin (2 * n))),
       M.IsPlanar ∧ M.IsSpanningTree T ∧ M.mullinWord r T = w := by
@@ -2782,8 +2788,10 @@ lemma resolve_sim (w : List Sym) (hred : reduce w = Reduced.empty) :
         List.length_take, min_eq_left hlt, min_eq_left (by omega)]
 
 /-- **U11, part (b)** (l.846): every word of length `2n ≥ 2` in `Θ` with `W̄ = ∅` encodes some
-rooted planar map with `n` edges and some edge subset. -/
-theorem encodes_surjective (n : ℕ) (hn : 1 ≤ n) (w : List Sym) (hlen : w.length = 2 * n)
+rooted planar map with `n` edges and some edge subset.
+
+FAITHFULNESS NOTE: `n ≥ 1`, as in `mullinWord_surjective`. -/
+theorem _root_.Sheffield.encodes_surjective (n : ℕ) (hn : 1 ≤ n) (w : List Sym) (hlen : w.length = 2 * n)
     (hred : reduce w = Reduced.empty) :
     ∃ (M : CombMap (Fin (2 * n))) (r : Fin (2 * n)) (T : Finset (Fin (2 * n))),
       M.IsPlanar ∧ M.EdgeClosed T ∧ M.Encodes r T w := by
@@ -3432,8 +3440,16 @@ end Stats
 * `#edges(Tt) = #H` and `#edges(Tt') = #C`;
 * `#loops = 1 + #F`;
 * `#components(T) = 1 + #(F matched to H)` and `#components(T') = 1 + #(F matched to C)`;
-* `#edges(T) = #(H–h matches) + #(C–F matches)` and `#edges(T') = #(C–c) + #(H–F)`. -/
-theorem encodes_statistics {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+* `#edges(T) = #(H–h matches) + #(C–F matches)` and `#edges(T') = #(C–c) + #(H–F)`.
+
+FAITHFULNESS NOTE (correction): the paper's table says `#components(T) = 1 + #(F matched to C)`
+and `#components(T') = 1 + #(F matched to H)`. Those two rows are swapped. The paper's rows for
+`#edges(T)` and `#edges(T')` (which we keep) give `|T| = V - 1 - #(H–F) + #(C–F)`. Euler's
+formula for the planar subgraph `T` gives `#comp(T) = V - |T| + #comp(T') - 1`. Hence
+`#comp(T) - #comp(T') = #(H–F) - #(C–F)`, which contradicts the paper's rows unless
+`#(H–F) = #(C–F)`. Example: the one-edge map with `T = ∅` has word `HF` and two components. The
+corrected table was verified by brute force for all maps with at most 3 edges. -/
+theorem _root_.Sheffield.encodes_statistics {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (r : D) (T Tt : Finset D) (hT : M.EdgeClosed T) (w : List Sym)
     (h : M.EncodesVia r T Tt w) :
     Tt.card / 2 = w.count (.burger .H) ∧
@@ -3516,31 +3532,6 @@ lemma numLoops_spanningTree {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap
   push_cast at e1
   omega
 
-/-- **U11, part (a)** for spanning trees: a rooted planar map with a spanning tree `T` is
-encoded by exactly one word, its Mullin word. -/
-theorem encodes_existsUnique_of_spanningTree {D : Type*} [Fintype D] [DecidableEq D]
-    (M : CombMap D) (hM : M.IsPlanar) (r : D) (T : Finset D) (hT : M.IsSpanningTree T) :
-    ∃! w : List Sym, M.Encodes r T w := by
-  refine ⟨M.mullinWord r T, encodes_spanningTree M hM r T hT, fun w hw => ?_⟩
-  obtain ⟨Tt, hvia⟩ := hw
-  have hstat := encodes_statistics M hM r T Tt hT.1 w hvia
-  obtain ⟨hred, hTt, hmw, hTT⟩ := hvia
-  have h1 := hstat.2.2.1
-  rw [numLoops_spanningTree M hM T hT] at h1
-  have hF : Sym.flex ∉ w := fun h => by
-    have := List.count_pos_iff.2 h
-    omega
-  have hfl : ∀ d, ¬ M.flippedAt r Tt w d := by
-    rintro d ⟨j, -, hjf, -⟩
-    exact hF (List.mem_of_getElem? hjf)
-  have hTeq : T = Tt := by
-    ext d
-    rw [hTT d]
-    have := hfl d
-    tauto
-  subst hTeq
-  rw [hmw, resolveWord_of_no_flex w hF]
-
 /-! ## U11 (a): existence and uniqueness of the encoding
 
 Plan (each claim checked with the brute-force checker on all rooted maps with `n ≤ 3` edges).
@@ -3594,12 +3585,6 @@ variable {N : ℕ} {p : ℕ → ℕ} {F : ℕ → Prop} [DecidablePred F]
 
 lemma P0_notF (h : TM N p F) {k : ℕ} (hk : P0 N p F k) : ¬ F k := fun hF =>
   hk.2 k hk.1 hF ⟨h.Fo k hk.1 hF, le_rfl⟩
-
-lemma P0_notFp (h : TM N p F) {k : ℕ} (hk : P0 N p F k) (hlt : p k < k) : ¬ F (p k) := by
-  intro hF
-  have := h.Fo (p k) (h.pN k hk.1) hF
-  rw [h.pp k hk.1] at this
-  omega
 
 lemma T1 (h : TM N p F) {k : ℕ} (hk : P0 N p F k) :
     k < fstep N p F k ∧ (P0 N p F (fstep N p F k) ∨ fstep N p F k = N) ∧
@@ -4818,7 +4803,7 @@ lemma enc_exists {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D) (hM : M
 
 /-- **U11, part (a)** (l.846): every rooted planar map with an arbitrary edge subset `T` is encoded
 by exactly one word. -/
-theorem encodes_existsUnique {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+theorem _root_.Sheffield.encodes_existsUnique {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (r : D) (T : Finset D) (hT : M.EdgeClosed T) :
     ∃! w : List Sym, M.Encodes r T w := by
   obtain ⟨w, Tt, hv⟩ := enc_exists M hM r _ T hT rfl
@@ -4835,16 +4820,21 @@ open MeasureTheory ProbabilityTheory in
 /-- **U13, part (c)** (e.pell, l.878, map form). Fix `p ∈ [0,1)` and `n ≥ 1`. Under the bijection of
 U11, the conditional law of the rooted map with edge subset encoded by `X(1)…X(2n)`, given
 `X(1,2n) = ∅`, gives `(M, T)` probability proportional to `(2p/(1-p))^{#F} = (2p/(1-p))^{ℓ - 1}`,
-where `ℓ` is the number of loops. -/
-theorem fk_weight_map (p : unitInterval) (hp : (p : ℝ) < 1) (n : ℕ) (hn : 1 ≤ n) :
+where `ℓ` is the number of loops.
+
+FAITHFULNESS NOTE: the paper says that `(M,T)` "with `ℓ` loops (which corresponds to `ℓ` of the
+`F` characters)" has weight `∝ (2p/(1-p))^ℓ`. By its own table, `#loops = 1 + #F`. For
+`p ∈ (0,1)` the two weights differ by a constant factor, so proportionality is unaffected. At
+`p = 0` only the exponent `#F` is correct, so we use `#loops - 1 = #F`. -/
+theorem _root_.Sheffield.fk_weight_map (p : unitInterval) (hp : (p : ℝ) < 1) (n : ℕ) (hn : 1 ≤ n) :
     ∃ c : ℝ≥0∞, ∀ (M : CombMap (Fin (2 * n))) (r : Fin (2 * n)) (T : Finset (Fin (2 * n))),
       M.IsPlanar → M.EdgeClosed T →
         ProbabilityTheory.cond (mu p) {X | reduce (segment X 1 (2 * n)) = Reduced.empty}
             {X | M.Encodes r T (segment X 1 (2 * n))} =
           c * ENNReal.ofReal (2 * p / (1 - p)) ^ (M.numLoops T - 1) := by
-  obtain ⟨c, hc⟩ := Sheffield.Proved.fk_weight_word p hp n
+  obtain ⟨c, hc⟩ := Sheffield.fk_weight_word p hp n
   refine ⟨c, fun M r T hM hT => ?_⟩
-  obtain ⟨w, hw, huniq⟩ := Sheffield.Proved.encodes_existsUnique M hM r T hT
+  obtain ⟨w, hw, huniq⟩ := Sheffield.encodes_existsUnique M hM r T hT
   have hset : {X : Seq | M.Encodes r T (segment X 1 (2 * n))} = {X | segment X 1 (2 * n) = w} := by
     ext X
     simp only [Set.mem_setOf_eq]
@@ -4852,7 +4842,7 @@ theorem fk_weight_map (p : unitInterval) (hp : (p : ℝ) < 1) (n : ℕ) (hn : 1 
   obtain ⟨Tt, hv⟩ := hw
   have hlen : w.length = 2 * n := by
     rw [stat_len M hM r Tt hv.2.1 w hv.1 hv.2.2.1, Fintype.card_fin]
-  have hloops := (Sheffield.Proved.encodes_statistics M hM r T Tt hT w hv).2.2.1
+  have hloops := (Sheffield.encodes_statistics M hM r T Tt hT w hv).2.2.1
   rw [hset, hc w hlen hv.1, hloops, Nat.add_sub_cancel_left]
 
 end Sheffield.Proved

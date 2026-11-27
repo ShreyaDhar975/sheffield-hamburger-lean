@@ -262,7 +262,7 @@ theorem lindley (a d : β → ℕ) (𝒵 : ℕ → Ω → ℕ)
     rw [hGm, add_assoc, hcEa, ← hsplit k]
     gcongr
     exact hm_mono hk
-  refine Sheffield.Proved.foster_lyapunov Z hZ hind hid 𝒵 hadapt h1 ?_ ((K : ℝ) + 1) c
+  refine Sheffield.foster_lyapunov Z hZ hind hid 𝒵 hadapt h1 ?_ ((K : ℝ) + 1) c
     (by positivity) hcpos ?_ ((K : ℝ) + Ea.toReal) ?_
   · -- item 2
     intro k hk
@@ -628,13 +628,6 @@ lemma sumW_append (f : Sym → ℤ) (a b : List Sym) : sumW f (a ++ b) = sumW f 
 
 lemma noflex_toWord {r : Reduced} (h : Demand.flex ∉ r.orders) : Sym.flex ∉ r.toWord := by
   rw [mem_toWord_flex]; exact h
-
-lemma noflex_concat {u v : Reduced} (hu : Demand.flex ∉ u.orders) (hv : Demand.flex ∉ v.orders) :
-    Demand.flex ∉ (reduce (u.toWord ++ v.toWord)).orders := by
-  intro h
-  rcases orders_mem_append _ _ _ h with h | h
-  · rw [reduce_toWord] at h; exact hu h
-  · rw [reduce_toWord] at h; exact hv h
 
 /-- `#C - #c` is additive for `F`-free reduced words. -/
 lemma cdiff_concat (u v : Reduced) (hu : Demand.flex ∉ u.orders) (hv : Demand.flex ∉ v.orders) :
@@ -1479,7 +1472,6 @@ theorem chainL1 (hE : ∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p) < 
       intro X hX
       simp only [Set.mem_setOf_eq] at hX ⊢
       rw [hX]; simp [Burger.swap, List.count_replicate]
-
 
 lemma hitL1_struct {X : Seq} (hA : AllD (Pc 1) (ZL X)) (hhit : ∃ n, 1 ≤ n ∧ ZL1 n X = 0) :
     ZL X ∈ Dset predLH ∧ tau predLH (ZL X) = start (Pc 1) (TL1 X) (ZL X) := by
@@ -2332,7 +2324,6 @@ lemma drift_R2 (hE : ∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p) < �
   refine ENNReal.mul_pos ?_ (lt_of_lt_of_le one_pos hT1).ne'
   rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]; linarith
 
-
 lemma R2_event_val {X : Seq} (k : ℕ)
     (hev : ∀ i ∈ Finset.range (k + 1), zR (Pc (-1)) i X ∈
       (if i = 0 then {⟨List.replicate (k + 1) (Demand.ord Burger.C), List.replicate k .H⟩} else
@@ -2519,7 +2510,6 @@ theorem one_to_five (hE : ∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p
       _ < ∞ := ENNReal.mul_lt_top (lint_RH_length p hE) hT
 
 end R2
-
 
 /-! ## L6, the converse directions `(k) → (1)` -/
 
@@ -2891,8 +2881,17 @@ end conv
 end Frac
 
 open Frac in
-/-- **L6** (`l.finiteexpectationequivalence`, l.512). Statement verbatim from `Statements2.lean`. -/
-theorem finiteexpectationequivalence (p : unitInterval) :
+/-- **L6** (`l.finiteexpectationequivalence`, l.512). The following are equivalent:
+1. `E|E| < ∞`;
+2. `E|X(-L^H_1, 0)| < ∞`;
+3. `E|X(1, R^H_1)| < ∞`;
+4. `O_1 < ∞` a.s. and `E|X(-O_1, 0)| < ∞`;
+5. `B_1 < ∞` a.s. and `E|X(1, B_1)| < ∞`.
+
+FAITHFULNESS NOTE: in items 2 and 3 the paper leaves implicit that `L^H_1` and `R^H_1` are a.s.
+finite (otherwise the word is infinite and has infinite length). Our times have junk value `0`
+when they do not exist, so we state that finiteness explicitly, as items 4 and 5 do. -/
+theorem _root_.Sheffield.finiteexpectationequivalence (p : unitInterval) :
     List.TFAE
       [∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p) < ∞,
        (∀ᵐ X ∂(mu p), ∃ j, LHpred X j) ∧
@@ -2914,7 +2913,6 @@ theorem finiteexpectationequivalence (p : unitInterval) :
   tfae_finish
 
 namespace Frac
-
 
 /-! ## L7: stack fractions (`stackfraction`)
 
@@ -3010,7 +3008,6 @@ lemma ratio_tendsto (N S F : ℕ → ℕ) (hN0 : N 0 = 0) (hNmono : Monotone N)
           apply div_le_div_of_nonneg_left (by positivity) hNpos (by exact_mod_cast h1)
       _ ≤ _ := by gcongr
 
-
 lemma shift_avg (S : ℕ → ℕ) {α : ℝ} (hS : Tendsto (fun m => (S m : ℝ) / m) atTop (𝓝 α)) :
     Tendsto (fun m => (S (m + 1) : ℝ) / ((m + 1 : ℕ) : ℝ)) atTop (𝓝 α) :=
   hS.comp (tendsto_add_atTop_nat 1)
@@ -3086,7 +3083,6 @@ lemma slln_count {Z : ℕ → Seq → Reduced} (hZ : ∀ k, Measurable (Z k))
   refine hX.congr' (Eventually.of_forall fun m => ?_)
   simp [hY]
 
-
 /-! ### Identification of the stack and queue with block concatenations -/
 
 lemma fq_eq : ∀ᵐ X ∂(mu p), ∀ (M i : ℕ) (h : i < (reduce (pre M (ZR X))).orders.length),
@@ -3157,7 +3153,6 @@ lemma frac_limit {γ : Type*} [DecidableEq γ] (s : ℕ → γ) (o : γ) (L : �
   refine this.congr' (Eventually.of_forall fun n => ?_)
   simp only
   rw [count_range_map]
-
 
 /-! ### Symmetry and positivity -/
 
@@ -3256,7 +3251,6 @@ lemma no_c_ae (hp : (p : ℝ) = 1) (Q : List Sym → Prop) :
   · exact absurd hi (hX _ b)
   · rfl
 
-
 /-! ### The stack: `H` fraction `1/2` -/
 
 lemma sum_count_sLO {X : Seq} (hA : AllD predO (ZL X)) (b : Burger) :
@@ -3351,7 +3345,6 @@ lemma stack_half (hE : ∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p) <
     refine hN.congr' (Eventually.of_forall fun m => ?_); simp only [hlen]
   exact frac_limit (pastStackSeq X 0) Burger.H (fun m => (sL predO m X).burgers.reverse) hL0
     hLsucc hs hβpos hS' hN'
-
 
 /-! ### The queue -/
 
@@ -3489,7 +3482,6 @@ lemma stackfraction_fin
     refine ⟨by rw [hc0]; simp, by rw [hc0]; simp, ?_⟩
     rw [hF]; exact div_self hβpos.ne'
 
-
 /-! ### The case `E|E| = ∞` -/
 
 lemma slln_top {Z : ℕ → Seq → Reduced} (hZ : ∀ k, Measurable (Z k))
@@ -3536,7 +3528,6 @@ lemma slln_top {Z : ℕ → Seq → Reduced} (hZ : ∀ k, Measurable (Z k))
   refine hm.le.trans ?_
   apply div_le_div_of_nonneg_right _ (by positivity)
   exact_mod_cast Finset.sum_le_sum fun k _ => min_le_left _ _
-
 
 lemma ratio_zero (N S : ℕ → ℕ) (hS : ∀ m, S m ≤ m)
     (hN : Tendsto (fun m => (N m : ℝ) / m) atTop atTop) :
@@ -3642,7 +3633,6 @@ lemma countF_queue (X : Seq) (hfq : ∀ (M i : ℕ) (h : i < (reduce (pre M (ZR 
   rw [h3]
   refine le_trans ?_ (countF_pre (ZR X) M)
   exact (List.take_sublist _ _).count_le _
-
 
 lemma frac_limit_zero {γ : Type*} [DecidableEq γ] (s : ℕ → γ) (o : γ) (L : ℕ → List γ)
     (hL0 : L 0 = []) (hLsucc : ∀ m, L m <+: L (m + 1))

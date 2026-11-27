@@ -1,5 +1,5 @@
 import SheffieldHamburger.Proofs.Words
-import SheffieldHamburger.Statements2
+import SheffieldHamburger.DefsBlocksMaps
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
@@ -11,12 +11,15 @@ open Sheffield
 
 /-! ## Algebra -/
 
-theorem sqrt_pow_eq_rpow (q : ℝ) (hq : 0 ≤ q) (ℓ : ℕ) :
+/-- **U13, part (e)** (l.879): `√q^ℓ = q^{ℓ/2}`. -/
+theorem _root_.Sheffield.sqrt_pow_eq_rpow (q : ℝ) (hq : 0 ≤ q) (ℓ : ℕ) :
     Real.sqrt q ^ ℓ = q ^ ((ℓ : ℝ) / 2) := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hq]
   congr 1; ring
 
-theorem p_eq_iff_sqrt_q (p q : ℝ) (hq : 0 < q) :
+/-- **U13, part (d)** (l.879): for `q > 0`, `p = √q/(2+√q)` iff `2p/(1-p) = √q`. (At `p = 1` both
+sides are false, also with Lean's convention `x/0 = 0`.) -/
+theorem _root_.Sheffield.p_eq_iff_sqrt_q (p q : ℝ) (hq : 0 < q) :
     p = Real.sqrt q / (2 + Real.sqrt q) ↔ 2 * p / (1 - p) = Real.sqrt q := by
   have hs : 0 < Real.sqrt q := Real.sqrt_pos.2 hq
   generalize Real.sqrt q = s at hs ⊢
@@ -99,7 +102,9 @@ lemma fold_fill_count (os : List Demand) (hos : Demand.flex ∉ os) : ∀ r : Re
           simp [List.count_append, List.count_cons] <;> omega
       · exact absurd rfl hne
 
-theorem count_ordH_reduce_append (u v : List Sym) (hv : Demand.flex ∉ (reduce v).orders) :
+/-- **e.deltahm, general form** (l.526, deterministic). If `V̄` has no `F` orders, then the number
+of `h` orders in `\overline{UV}` is `max(#h(V̄) - #H(Ū), 0) + #h(Ū)`. -/
+theorem _root_.Sheffield.count_ordH_reduce_append (u v : List Sym) (hv : Demand.flex ∉ (reduce v).orders) :
     ((reduce (u ++ v)).orders.count (.ord .H) : ℤ) =
       max (((reduce v).orders.count (.ord .H) : ℤ) - (reduce u).burgers.count .H) 0 +
         (reduce u).orders.count (.ord .H) := by
@@ -161,7 +166,8 @@ lemma ivt (H : ℕ → ℤ) (h0 : H 0 = 0) (hs : ∀ i, H (i + 1) ≤ H i + 1) :
 
 lemma cntW_append (a b : List Sym) : cntW (a ++ b) = cntW a + cntW b := by simp [cntW]
 
-theorem no_flex_at_left_record (X : Seq) (j : ℕ) (h : IsLeftRecord X j) :
+/-- At a backward record minimum, `X(-j,0)` has no `F` orders (used implicitly at l.526). -/
+theorem _root_.Sheffield.no_flex_at_left_record (X : Seq) (j : ℕ) (h : IsLeftRecord X j) :
     Demand.flex ∉ (window X (-(j : ℤ)) 0).orders := by
   obtain ⟨m, hm, hl⟩ := h
   intro hf
@@ -286,7 +292,9 @@ lemma Rtime_lt (X : Seq) (m : ℕ) (hm : 1 ≤ m)
       Nat.sInf_le ⟨hj1, e'⟩
     exact_mod_cast lt_of_le_of_lt this hj'
 
-theorem record_blocks_eq (X : Seq) (m : ℕ) (hm : 1 ≤ m) :
+/-- **U6, part (a)** (l.505-506, deterministic): `X(-L_m, -L_{m-1}-1) = V_{-m} E_{-m}` and
+`X(R_{m-1}+1, R_m) = E_m V_m` (as reduced words), when the record times exist. -/
+theorem _root_.Sheffield.record_blocks_eq (X : Seq) (m : ℕ) (hm : 1 ≤ m) :
     ((∃ j : ℕ, cntW (segment X (-(j : ℤ)) 0) = (m : ℤ)) →
         window X (-Ltime X m) (-Ltime X (m - 1) - 1) = reduce (Vleft X m :: (Eleft X m).toWord)) ∧
       ((∃ j : ℕ, 1 ≤ j ∧ cntW (segment X 1 j) = -(m : ℤ)) →
@@ -308,7 +316,13 @@ theorem record_blocks_eq (X : Seq) (m : ℕ) (hm : 1 ≤ m) :
     rw [segment_snoc X _ _ (by omega)]
     exact reduce_append_left_red _ _
 
-theorem deltahm (X : Seq) (m : ℕ) (hm : 1 ≤ m)
+/-- **e.deltahm** (l.526): `H(m) = max{H(m-1) - h_m, 0} + o_m`, where `H(m)` is the number of
+hamburger orders in `X(-L_m, 0)`, and `h_m`, `o_m` are the numbers of hamburgers and hamburger
+orders in `X(-L_m, -L_{m-1}-1) = \overline{V_{-m} E_{-m}}`.
+
+FAITHFULNESS NOTE: the paper states this for `m > 1`. It also holds at `m = 1` (with
+`H(0) = 0`), and we state it for all `m ≥ 1` on the event that `L_m` exists. -/
+theorem _root_.Sheffield.deltahm (X : Seq) (m : ℕ) (hm : 1 ≤ m)
     (hL : ∃ j : ℕ, cntW (segment X (-(j : ℤ)) 0) = (m : ℤ)) :
     ((window X (-Ltime X m) 0).orders.count (.ord .H) : ℤ) =
       max (((window X (-Ltime X (m - 1)) 0).orders.count (.ord .H) : ℤ) -
@@ -481,7 +495,9 @@ lemma word_counts (w : List Sym) (n : ℕ) (hlen : w.length = 2 * n)
 lemma seg_two_mul (n : ℕ) (X : Seq) : segment X 1 (2 * (n : ℤ)) = segN X 1 (2 * n) := by
   rw [segment_eq_segN]; congr 1; omega
 
-theorem prob_segment_eq (p : unitInterval) (n : ℕ) (w : List Sym) (hlen : w.length = 2 * n)
+/-- **U13, part (a)** (from e.pell, l.878): a word `w` of length `2n` with `w̄ = ∅` and `ℓ` symbols
+`F` has `μ`-probability `(1/4)^n ((1-p)/4)^{n-ℓ} (p/2)^ℓ` (it has `n` burgers and `n` orders). -/
+theorem _root_.Sheffield.prob_segment_eq (p : unitInterval) (n : ℕ) (w : List Sym) (hlen : w.length = 2 * n)
     (hred : reduce w = Reduced.empty) :
     mu p {X | segment X 1 (2 * n) = w} =
       ENNReal.ofReal ((1 / 4) ^ n * ((1 - p) / 4) ^ (n - w.count .flex) *
@@ -491,7 +507,9 @@ theorem prob_segment_eq (p : unitInterval) (n : ℕ) (w : List Sym) (hlen : w.le
   obtain ⟨hb, ho, -⟩ := word_counts w n hlen hred
   rw [hb, ho]
 
-theorem fk_weight_word (p : unitInterval) (hp : (p : ℝ) < 1) (n : ℕ) :
+/-- **U13, part (b)** (e.pell, l.878). Fix `p ∈ [0,1)` and `n`. Conditioned on `X(1)…X(2n)` reducing
+to `∅`, a word with `ℓ` symbols `F` has probability proportional to `(2p/(1-p))^ℓ`. -/
+theorem _root_.Sheffield.fk_weight_word (p : unitInterval) (hp : (p : ℝ) < 1) (n : ℕ) :
     ∃ c : ℝ≥0∞, ∀ w : List Sym, w.length = 2 * n → reduce w = Reduced.empty →
       ProbabilityTheory.cond (mu p) {X | reduce (segment X 1 (2 * n)) = Reduced.empty}
           {X | segment X 1 (2 * n) = w} =

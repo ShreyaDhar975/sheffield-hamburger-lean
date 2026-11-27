@@ -1,106 +1,134 @@
-reduce_eq_of_conGen
-reduce_toWord
-toG_reduce
-isReducedWord_iff
-existsUnique_reducedWord
-bijective_toG_toWord
-reduceRight_eq_reduce
-orders_prefix_reduce_append
-burgers_suffix_reduce_append
-isMatch_iff_finMatch
-isMatch_congr
-isMatch_unique
-isMatch_unique_left
-isMatch_iff_cases
-reduce_toWord_eq_unmatched
-window_toWord_eq_unmatched
-allmatched
-Cwalk_zero_Dwalk_zero
-walk_sub_walk
-Cwalk_eq_couSeg
-Dwalk_eq_disSeg
-reduce_segment_Y
-interpSum_eq_linInterp
-rescaledPath_apply
-measurePreserving_swapSeq
-measurePreserving_shiftSeq
-brownianlimit
-first_burger_word
-diswordlength
-Jtime_finite_ae
-chi_mem_Icc
-chi_eq_two_iff
-integral_disSeg_J
-tailD_tendsto_of_chi_eq_two
-integral_disc_mul_disSeg_J
-tendsto_integral_disc_mul_disSeg
-var_of_tailD
-p12
-chivalue
-chigives
-pchivariance
-wald
-foster_lyapunov
-excursion_no_flex
-excursion_empty_of_p_one
-lintegral_Ktime
-expEfinite
-monotonicity
-dis_change_le_two
-condexpbound
-condexpbound_C
-martingalebound
-translateprob
-wordlength_det_stack
-wordlength_det
-wordlength
-chinot2zerovariance
-zerovariancemeansmaximumdnsmall
-distightness
-half_le_of_expE_finite
-reduce_eq_empty_iff_dyck
-reduce_eq_empty_iff_quadrant
-window_burgers_eq_pastStack
-window_orders_eq_futureQueue
-window_stacks_monotone
-infinite_stacks_ae
-pastStack_limit
-futureQueue_limit
-record_times_finite_ae
-Eright_one_eq_excursion
-excursion_decomposition
-record_blocks_eq
-LR_blocks_iid
-O_blocks_iid
-B_blocks_iid
-LH_blocks_iid
-RH_blocks_iid
-no_flex_at_left_record
-count_ordH_reduce_append
-deltahm
-finiteexpectationequivalence
-stackfraction
-bottleneck_finite
-generalization
-quad_isPlanar
-quad_injective
-quad_surjective
-dual_isPlanar
-dual_spanningTree
-tour_single_cycle
-mullinWord_spec
-mullinWord_injective
-mullinWord_surjective
-mullinWord_match_iff
-encodes_existsUnique
-encodes_surjective
-encodes_injective
-encodes_spanningTree
-encodes_statistics
-prob_segment_eq
-fk_weight_word
-fk_weight_map
-p_eq_iff_sqrt_q
-sqrt_pow_eq_rpow
-logprobtozero
-infinite_volume_limit
+# The 133 theorems (name = Sheffield.<name>), with the file and line where each is stated and proved.
+B_blocks_iid SheffieldHamburger/Proofs/Blocks.lean:1140
+Cwalk_eq_couSeg SheffieldHamburger/Proofs/Words.lean:169
+Cwalk_zero_Dwalk_zero SheffieldHamburger/Proofs/Words.lean:14
+Dwalk_eq_disSeg SheffieldHamburger/Proofs/Words.lean:190
+Eright_one_eq_excursion SheffieldHamburger/Proofs/Blocks.lean:1043
+Jtime_finite_ae SheffieldHamburger/Proofs/Variance.lean:1171
+LH_blocks_iid SheffieldHamburger/Proofs/Blocks.lean:1177
+LR_blocks_iid SheffieldHamburger/Proofs/Blocks.lean:1089
+O_blocks_iid SheffieldHamburger/Proofs/Blocks.lean:1108
+RH_blocks_iid SheffieldHamburger/Proofs/Blocks.lean:1227
+allmatched SheffieldHamburger/Proofs/AllMatched.lean:808
+bijective_toG_toWord SheffieldHamburger/Proofs/Reduction.lean:396
+bottleneck_finite SheffieldHamburger/Proofs/Bottleneck.lean:2692
+bottleneck_word_shape SheffieldHamburger/Proofs/Remarks.lean:1111
+brownianlimit SheffieldHamburger/Proofs/FinalT1.lean:37
+burgers_suffix_reduce_append SheffieldHamburger/Proofs/Reduction.lean:486
+chi_eq_two_iff SheffieldHamburger/Proofs/Variance.lean:1370
+chi_mem_Icc SheffieldHamburger/Proofs/Variance.lean:1361
+chigives SheffieldHamburger/Proofs/Fractions2.lean:914
+chinot2zerovariance SheffieldHamburger/Proofs/Fractions2.lean:907
+chivalue SheffieldHamburger/Proofs/VarianceChain.lean:923
+cnt_law SheffieldHamburger/Proofs/Remarks.lean:1787
+condexpbound SheffieldHamburger/Proofs/Tails.lean:583
+condexpbound_C SheffieldHamburger/Proofs/Tails.lean:608
+contours_identical SheffieldHamburger/Proofs/Remarks.lean:877
+count_ordH_reduce_append SheffieldHamburger/Proofs/Easy2.lean:107
+deltahm SheffieldHamburger/Proofs/Easy2.lean:325
+dis_change_le_two SheffieldHamburger/Proofs/Stacks.lean:384
+distightness SheffieldHamburger/Proofs/Tightness.lean:896
+diswordlength SheffieldHamburger/Proofs/Words.lean:804
+dms_parameters SheffieldHamburger/Proofs/Remarks.lean:297
+dual_isPlanar SheffieldHamburger/Proofs/Maps.lean:674
+dual_spanningTree SheffieldHamburger/Proofs/Maps.lean:735
+encodes_existsUnique SheffieldHamburger/Proofs/Maps.lean:4806
+encodes_injective SheffieldHamburger/Proofs/Maps.lean:1827
+encodes_spanningTree SheffieldHamburger/Proofs/Maps.lean:1864
+encodes_statistics SheffieldHamburger/Proofs/Maps.lean:3452
+encodes_surjective SheffieldHamburger/Proofs/Maps.lean:2794
+example_backward SheffieldHamburger/Proofs/Remarks.lean:243
+example_forward SheffieldHamburger/Proofs/Remarks.lean:235
+example_matches SheffieldHamburger/Proofs/Remarks.lean:252
+excursion_decomposition SheffieldHamburger/Proofs/Blocks.lean:1668
+excursion_empty_of_p_one SheffieldHamburger/Proofs/Words.lean:1028
+excursion_no_flex SheffieldHamburger/Proofs/Words.lean:958
+existsUnique_reducedWord SheffieldHamburger/Proofs/Reduction.lean:386
+expEfinite SheffieldHamburger/Proofs/Blocks.lean:2198
+explored_add_order SheffieldHamburger/Proofs/Remarks2.lean:698
+explored_boundary_eq_stack SheffieldHamburger/Proofs/Remarks2.lean:822
+explored_simply_connected SheffieldHamburger/Proofs/Remarks.lean:1642
+figure_words SheffieldHamburger/Proofs/Remarks.lean:258
+finiteexpectationequivalence SheffieldHamburger/Proofs/Fractions.lean:2894
+first_burger_word SheffieldHamburger/Proofs/Words.lean:760
+fk_selfdual_law SheffieldHamburger/Proofs/Remarks.lean:196
+fk_weight_map SheffieldHamburger/Proofs/Maps.lean:4829
+fk_weight_word SheffieldHamburger/Proofs/Easy2.lean:512
+flex_count_small SheffieldHamburger/Proofs/Remarks.lean:912
+flip_numLoops SheffieldHamburger/Proofs/Remarks.lean:71
+foster_lyapunov SheffieldHamburger/Proofs/FosterLyapunov.lean:191
+futureQueue_limit SheffieldHamburger/Proofs/InfStacks.lean:608
+generalization SheffieldHamburger/Proofs/Generalization.lean:1268
+half_le_of_expE_finite SheffieldHamburger/Proofs/Fractions2.lean:875
+infinite_stacks_ae SheffieldHamburger/Proofs/InfStacks.lean:525
+infinite_volume_limit SheffieldHamburger/Proofs/Subexp.lean:902
+integral_disSeg_J SheffieldHamburger/Proofs/Variance.lean:1383
+integral_disc_mul_disSeg_J SheffieldHamburger/Proofs/VarianceChain.lean:402
+interpSum_eq_linInterp SheffieldHamburger/Proofs/Words.lean:260
+isMatch_congr SheffieldHamburger/Proofs/Words.lean:454
+isMatch_iff_cases SheffieldHamburger/Proofs/Reduction.lean:769
+isMatch_iff_finMatch SheffieldHamburger/Proofs/Reduction.lean:1632
+isMatch_unique SheffieldHamburger/Proofs/Reduction.lean:499
+isMatch_unique_left SheffieldHamburger/Proofs/Words.lean:430
+isReducedWord_iff SheffieldHamburger/Proofs/Reduction.lean:381
+lintegral_Ktime SheffieldHamburger/Proofs/AllMatched.lean:932
+logprobtozero SheffieldHamburger/Proofs/Subexp.lean:887
+martingalebound SheffieldHamburger/Proofs/Martingales.lean:177
+measurePreserving_shiftSeq SheffieldHamburger/Proofs/Words.lean:351
+measurePreserving_swapSeq SheffieldHamburger/Proofs/Words.lean:340
+monotonicity SheffieldHamburger/Proofs/Stacks.lean:289
+mullinWord_injective SheffieldHamburger/Proofs/Maps.lean:1815
+mullinWord_match_iff SheffieldHamburger/Proofs/Maps.lean:1647
+mullinWord_spec SheffieldHamburger/Proofs/Maps.lean:1628
+mullinWord_surjective SheffieldHamburger/Proofs/Maps.lean:2299
+no_flex_at_left_record SheffieldHamburger/Proofs/Easy2.lean:170
+numLoops_add_numVertices SheffieldHamburger/Proofs/Remarks.lean:167
+numLoops_eq_components SheffieldHamburger/Proofs/Remarks.lean:150
+numLoops_eq_one_iff SheffieldHamburger/Proofs/Remarks.lean:136
+orders_prefix_reduce_append SheffieldHamburger/Proofs/Reduction.lean:464
+p12 SheffieldHamburger/Proofs/VarianceChain.lean:900
+p_eq_iff_sqrt_q SheffieldHamburger/Proofs/Easy2.lean:22
+p_one_stack_iid SheffieldHamburger/Proofs/Remarks2.lean:1791
+p_zero_walk SheffieldHamburger/Proofs/Remarks.lean:1809
+pastStack_limit SheffieldHamburger/Proofs/InfStacks.lean:581
+pchivariance SheffieldHamburger/Proofs/Fractions2.lean:921
+phase_transition SheffieldHamburger/Proofs/Remarks.lean:853
+phase_transition_q SheffieldHamburger/Proofs/Remarks.lean:269
+phi_zero_of_flex SheffieldHamburger/Proofs/Remarks.lean:956
+prob_segment_eq SheffieldHamburger/Proofs/Easy2.lean:500
+quad_injective SheffieldHamburger/Proofs/Maps.lean:958
+quad_isPlanar SheffieldHamburger/Proofs/Maps.lean:938
+quad_surjective SheffieldHamburger/Proofs/Maps.lean:1014
+record_blocks_eq SheffieldHamburger/Proofs/Easy2.lean:297
+record_times_finite_ae SheffieldHamburger/Proofs/Blocks.lean:1013
+reduceRight_eq_reduce SheffieldHamburger/Proofs/Reduction.lean:444
+reduce_eq_empty_iff_dyck SheffieldHamburger/Proofs/Words.lean:1324
+reduce_eq_empty_iff_quadrant SheffieldHamburger/Proofs/Words.lean:1203
+reduce_eq_of_conGen SheffieldHamburger/Proofs/Reduction.lean:128
+reduce_segment_Y SheffieldHamburger/Proofs/Words.lean:721
+reduce_toWord SheffieldHamburger/Proofs/Reduction.lean:296
+reduce_toWord_eq_unmatched SheffieldHamburger/Proofs/Reduction.lean:1206
+rescaledPath_apply SheffieldHamburger/Proofs/Words.lean:317
+sqrt_pow_eq_rpow SheffieldHamburger/Proofs/Easy2.lean:15
+stackfraction SheffieldHamburger/Proofs/Fractions2.lean:893
+tailD_tendsto_of_chi_eq_two SheffieldHamburger/Proofs/Variance.lean:1406
+tendsto_integral_disc_mul_disSeg SheffieldHamburger/Proofs/VarianceChain.lean:647
+toG_reduce SheffieldHamburger/Proofs/Reduction.lean:259
+tour_bijective SheffieldHamburger/Proofs/Remarks.lean:56
+tour_single_cycle SheffieldHamburger/Proofs/Maps.lean:763
+tour_triangles SheffieldHamburger/Proofs/Remarks.lean:751
+translateprob SheffieldHamburger/Proofs/Tails.lean:1253
+tree_distance_walk SheffieldHamburger/Proofs/Remarks2.lean:1205
+triangulation_spec SheffieldHamburger/Proofs/Remarks.lean:657
+var_of_tailD SheffieldHamburger/Proofs/VarianceChain.lean:877
+variance_C_D SheffieldHamburger/Proofs/Remarks2.lean:107
+wald SheffieldHamburger/Proofs/Martingales.lean:285
+walk_sub_walk SheffieldHamburger/Proofs/Words.lean:19
+window_burgers_eq_pastStack SheffieldHamburger/Proofs/InfStacks.lean:297
+window_orders_eq_futureQueue SheffieldHamburger/Proofs/InfStacks.lean:319
+window_stacks_monotone SheffieldHamburger/Proofs/InfStacks.lean:342
+window_toWord_eq_unmatched SheffieldHamburger/Proofs/Words.lean:519
+wordlength SheffieldHamburger/Proofs/Tails.lean:1399
+wordlength_det SheffieldHamburger/Proofs/Stacks.lean:748
+wordlength_det_stack SheffieldHamburger/Proofs/Stacks.lean:724
+zerovariancemeansmaximumdnsmall SheffieldHamburger/Proofs/L14.lean:22

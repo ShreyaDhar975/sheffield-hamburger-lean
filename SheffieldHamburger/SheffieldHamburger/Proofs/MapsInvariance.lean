@@ -1,10 +1,10 @@
 import SheffieldHamburger.Proofs.Maps
-import SheffieldHamburger.Statements2
+import SheffieldHamburger.DefsBlocksMaps
 
 /-!
 # Isomorphism invariance of the encodings (U10, U11)
 
-The statements of `Statements2.lean` speak about individual rooted maps. Here we show:
+The statements U10, U11 (`Proofs/Maps.lean`) speak about individual rooted maps. Here we show:
 
 1. Isomorphic rooted maps (`CombMap.RIso`) have the same Mullin word (`mullinWord_of_riso`), and
    are encoded by the same words (`encodes_of_riso`).

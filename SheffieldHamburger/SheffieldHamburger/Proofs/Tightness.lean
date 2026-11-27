@@ -1,11 +1,11 @@
-import SheffieldHamburger.Statements
+import SheffieldHamburger.Defs
 import SheffieldHamburger.Proofs.L14
 import SheffieldHamburger.Proofs.VarianceChain
 
 /-!
 # L16 `distightness`
 
-Proof of `distightness` (Statements.lean) following the elementary route of
+Proof of `distightness` (L16) following the elementary route of
 `hard_plans.md`, §0 S1 and §1 (L16.1-L16.7). The hypothesis `χ ≠ 2` is not used.
 
 * **S1** (killed walk moments). With `S_j = Var.Sw j`, `Z_n = 1 - S_n`, `𝔄_n = {S_j ≤ 0, j ≤ n}`:
@@ -444,7 +444,6 @@ theorem tailD_tendsto_of_q (p : unitInterval)
           rw [div_lt_iff₀ hε] at hMe
           nlinarith
   linarith
-
 
 /-! ## L16.2-L16.6: windows, records and the bad event -/
 
@@ -894,11 +893,10 @@ theorem distightness' (p : unitInterval)
 
 /-- **L16** (`l.distightness`, l.713): if `χ ≠ 2` and `Var[𝒟_n] = o(n)` then
 `E[|𝒟(-n,-1)| 1_{J>n}] → 0`. -/
-theorem distightness (p : unitInterval) (h : chi p ≠ 2)
+theorem _root_.Sheffield.distightness (p : unitInterval) (h : chi p ≠ 2)
     (hvar : (fun n : ℕ => varD p n) =o[atTop] (fun n : ℕ => (n : ℝ))) :
     Tendsto (tailD p) atTop (𝓝 0) :=
   distightness' p hvar
 
 end Sheffield.Proved
 
-#print axioms Sheffield.Proved.distightness

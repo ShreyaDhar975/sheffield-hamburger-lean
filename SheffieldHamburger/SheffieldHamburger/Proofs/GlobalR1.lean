@@ -22,7 +22,7 @@ Same as `GlobalT1.lean` (this file is self-contained and does not import it):
 equivalent to convergence of the restrictions to every `[0, T]`. The nontrivial direction uses
 a pseudometric inducing the (countably generated) compact-convergence uniformity, the Lipschitz
 Portmanteau criterion, and `Φ_T f = f ∘ clamp_T → f` uniformly in `f` (`exists_resP_approx`).
-The fixed-`T` input is the proved `Sheffield.Proved.generalization`.
+The fixed-`T` input is the proved `Sheffield.generalization`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Uniformity
@@ -45,7 +45,7 @@ lemma GR1.continuous_linInterp (a : ℤ → ℝ × ℝ) : Continuous (linInterp 
   obtain ⟨N, hN⟩ := exists_nat_gt |t0|
   have hev : interpSum a N =ᶠ[𝓝 t0] linInterp a := by
     filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds hN] with t ht
-    exact Sheffield.Proved.interpSum_eq_linInterp _ _ _ (le_of_lt ht)
+    exact Sheffield.interpSum_eq_linInterp _ _ _ (le_of_lt ht)
   exact (continuous_interpSum _ _).continuousAt.congr hev
 
 /-- The rescaled path `t ↦ ε A_{t/ε²}` on `[0, ∞)` for the dynamics started from `S₀`. -/
@@ -192,7 +192,7 @@ theorem resP_rescaledPathFromGlobal (S₀ : EStack) (X : Seq) {ε : ℝ} (hε : 
     ε • interpSum (AfromInt S₀ X) (⌈T / ε ^ 2⌉₊ + 1) ((t : ℝ) / ε ^ 2)
   have hε2 : 0 < ε ^ 2 := by positivity
   have h1 : |(t : ℝ)| ≤ T := by rw [abs_of_nonneg t.2.1]; exact t.2.2
-  rw [Sheffield.Proved.interpSum_eq_linInterp]
+  rw [Sheffield.interpSum_eq_linInterp]
   rw [abs_div, abs_of_pos hε2]
   calc |(t : ℝ)| / ε ^ 2 ≤ T / ε ^ 2 := by gcongr
     _ ≤ (⌈T / ε ^ 2⌉₊ : ℝ) := Nat.le_ceil _
@@ -408,6 +408,3 @@ theorem generalizationGlobal_iff_restrict (p : unitInterval) (S₀ : EStack)
 
 end Sheffield.Proved
 
-#print axioms Sheffield.Proved.generalizationGlobal
-#print axioms Sheffield.Proved.generalizationGlobal_restrict
-#print axioms Sheffield.Proved.generalizationGlobal_iff_restrict

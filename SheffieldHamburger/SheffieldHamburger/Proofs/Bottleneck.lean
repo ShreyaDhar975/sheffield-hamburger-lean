@@ -391,9 +391,6 @@ lemma preSet_eq (a b : ℕ) (SL SR : Set (List Reduced)) :
     preSet a b SL SR = {f : ℕ → Reduced | pre a f ∈ SL} ×ˢ {f : ℕ → Reduced | pre b f ∈ SR} := by
   ext ω; simp [preSet]
 
-lemma ms_preSet (a b : ℕ) (SL SR : Set (List Reduced)) : MeasurableSet (preSet a b SL SR) := by
-  rw [preSet_eq]; exact (ms_pre _ _).prod (ms_pre _ _)
-
 /-- **Strong Markov property at a fixed lattice point.** -/
 lemma sm2 (a b : ℕ) (SL SR : Set (List Reduced)) :
     ((rho νL νR).restrict (preSet a b SL SR)).map (shiftAt a b) =
@@ -1168,7 +1165,6 @@ def SLf (φ : Reduced → ℕ) (u : List Reduced) : ℕ := (u.map φ).sum
 
 lemma SLf_append (φ : Reduced → ℕ) (u u' : List Reduced) : SLf φ (u ++ u') = SLf φ u + SLf φ u' := by
   simp [SLf]
-
 lemma SLf_hist_L (φ : Reduced → ℕ) (ω : Om) : ∀ T, SLf φ (hist ω T).1 =
     ∑ t ∈ Finset.range T, (if lenL (hist ω t).1 ≤ lenR (hist ω t).2
       then φ (ω.1 (hist ω t).1.length) else 0) := by
@@ -2358,7 +2354,6 @@ abbrev nuL : Measure Reduced := (mu p).map (Frac.zL predO 0)
 /-- The law of the right blocks. -/
 abbrev nuR : Measure Reduced := (mu p).map (Frac.zR predB 0)
 
-
 lemma map_Phi (hDL : ∀ᵐ X ∂(mu p), ZL X ∈ Dset predO) (hDR : ∀ᵐ X ∂(mu p), ZR X ∈ Dset predB) :
     (mu p).map Phi = rho (nuL p) (nuR p) := by
   obtain ⟨hiL, hidL, -⟩ := Frac.iid_zL p hDL
@@ -2693,8 +2688,8 @@ end real
 end Bot
 
 open Bot Blk in
-/-- **P4** (`p.bottleneck`, l.564). Statement verbatim from `Statements2.lean`. -/
-theorem bottleneck_finite (p : unitInterval)
+/-- **P4** (`p.bottleneck`, l.564). If `E|E| < ∞`, then `K` is a.s. finite and `E[K] < ∞`. -/
+theorem _root_.Sheffield.bottleneck_finite (p : unitInterval)
     (h : ∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p) < ∞) :
     (∀ᵐ X ∂(mu p), (bottleneckSet X).Nonempty) ∧
       ∫⁻ X, (bottleneck X : ℝ≥0∞) ∂(mu p) < ∞ := by

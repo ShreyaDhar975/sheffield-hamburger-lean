@@ -1,4 +1,4 @@
-import SheffieldHamburger.Statements
+import SheffieldHamburger.Defs
 import SheffieldHamburger.Proofs.InfStacks
 import SheffieldHamburger.Proofs.Tails
 
@@ -15,7 +15,11 @@ open scoped ENNReal NNReal unitInterval
 
 namespace Sheffield.Proved
 
-theorem zerovariancemeansmaximumdnsmall (p : unitInterval)
+/-- **L14** (`l.zerovariancemeansmaximumdnsmall`, l.704): if `Var[𝒟_n] = o(n)` then for each fixed
+`t > 0`, `n^{-1/2} max{|𝒟_j| : 1 ≤ j < nt}` tends to `0` in probability.
+
+FAITHFULNESS NOTE: the paper's `j < nt⌋` has a stray `⌋`. We read the range as `1 ≤ j < nt`. -/
+theorem _root_.Sheffield.zerovariancemeansmaximumdnsmall (p : unitInterval)
     (h : (fun n : ℕ => varD p n) =o[atTop] (fun n : ℕ => (n : ℝ))) (t : ℝ) (ht : 0 < t) :
     TendstoInMeasure (mu p) (fun (n : ℕ) X => (maxAbsD X n t : ℝ) / Real.sqrt n) atTop
       (fun _ => 0) :=
@@ -23,4 +27,3 @@ theorem zerovariancemeansmaximumdnsmall (p : unitInterval)
 
 end Sheffield.Proved
 
-#print axioms Sheffield.Proved.zerovariancemeansmaximumdnsmall

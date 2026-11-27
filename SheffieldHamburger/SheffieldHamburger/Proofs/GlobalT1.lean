@@ -34,7 +34,7 @@ We do not prove tightness in `C(ℝ, ℝ²)`. Instead we use a general "projecti
   `(f ∘ ext_T) ∘ restrict_T` with `f ∘ ext_T` bounded continuous on `C([-T,T], E)`. An
   `ε/3`-argument finishes.
 
-The fixed-`T` input is exactly the proved `Sheffield.Proved.brownianlimit`; all we need besides
+The fixed-`T` input is exactly the proved `Sheffield.brownianlimit`; all we need besides
 is that the laws of the restrictions are the laws in that theorem (`lawRG_map_restrict`,
 `lawBG_map_restrict`).
 -/
@@ -60,7 +60,7 @@ lemma continuous_Apath (X : Seq) : Continuous (Apath X) := by
   obtain ⟨N, hN⟩ := exists_nat_gt |t0|
   have hev : interpSum (Aint X) N =ᶠ[𝓝 t0] Apath X := by
     filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds hN] with t ht
-    exact Sheffield.Proved.interpSum_eq_linInterp _ _ _ (le_of_lt ht)
+    exact Sheffield.interpSum_eq_linInterp _ _ _ (le_of_lt ht)
   exact (continuous_interpSum _ _).continuousAt.congr hev
 
 /-- The rescaled interpolated walk `t ↦ ε A_{t/ε²}` on all of `ℝ`. -/
@@ -193,7 +193,7 @@ theorem tendsto_iff_tendsto_restrict {γ : Type*} {l : Filter γ} [l.IsCountably
 
 lemma restrict_rescaledPathGlobal (X : Seq) {ε : ℝ} (hε : ε ≠ 0) (T : ℝ) :
     resT T (rescaledPathGlobal X ε) = rescaledPath X ε T :=
-  ContinuousMap.ext fun t => (Sheffield.Proved.rescaledPath_apply X hε t).symm
+  ContinuousMap.ext fun t => (Sheffield.rescaledPath_apply X hε t).symm
 
 theorem measurable_rescaledPathGlobal (ε : ℝ) :
     Measurable fun X : Seq => rescaledPathGlobal X ε := by
@@ -391,7 +391,3 @@ theorem brownianlimitGlobal_iff_restrict (p : unitInterval)
 
 end Sheffield.Proved
 
-#print axioms Sheffield.Proved.brownianlimitGlobal
-#print axioms Sheffield.Proved.brownianlimitGlobal_restrict
-#print axioms Sheffield.Proved.tendsto_lawRG
-#print axioms Sheffield.Proved.brownianlimitGlobal_iff_restrict

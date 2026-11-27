@@ -4,7 +4,7 @@ import SheffieldHamburger.Proofs.Reduction
 # Section 3.1: the variance calculation (V2-V4) and `J < ∞`
 
 Proofs of `Jtime_finite_ae`, `chi_mem_Icc`, `chi_eq_two_iff`, `integral_disSeg_J` and
-`tailD_tendsto_of_chi_eq_two` from `Statements.lean`.
+`tailD_tendsto_of_chi_eq_two`.
 
 Strategy.
 * The walk `S_n = 𝒞(-n,-1) = Σ_{k<n} \cou(X(-k-1))` is a simple random walk. Its increment
@@ -232,7 +232,6 @@ lemma segment_eq_segN' (X : Seq) (a b : ℤ) : segment X a b = segN X a (b - a +
 def segP (n : ℕ) (X : Seq) : List Sym := segN X (-(n : ℤ)) n
 
 lemma segP_zero (X : Seq) : segP 0 X = [] := rfl
-
 lemma segP_succ (n : ℕ) (X : Seq) : segP (n + 1) X = X (-((n : ℤ) + 1)) :: segP n X := by
   unfold segP
   have e1 : (-((n + 1 : ℕ) : ℤ) + 1) = -(n : ℤ) := by push_cast; ring
@@ -710,7 +709,6 @@ lemma DepPast.comp₂ {β β' γ : Type*} {n : ℕ} {G : Seq → β} {H : Seq �
     (h' : DepPast n H) (f : β → β' → γ) : DepPast n (fun X => f (G X) (H X)) :=
   fun X X' hX => by show f (G X) (H X) = f (G X') (H X'); rw [h X X' hX, h' X X' hX]
 
-
 lemma DepPast.measurable {β : Type*} [MeasurableSpace β] {n : ℕ} {G : Seq → β}
     (h : DepPast n G) : Measurable G := by
   have : G = (fun v => G (extP n v)) ∘ past n := funext h.factor
@@ -861,9 +859,6 @@ lemma integral_stopSum (p : unitInterval) (A : ℕ → Seq → Prop) (hA : ∀ k
   · exact DepPast.integrable p (DepPast.comp₂ ((ite_dep (hA k)).mono (by omega)) (xi_dep k)
       (fun a (b : ℤ) => a * (b : ℝ)))
 
-lemma ind_le_one (P : Prop) [Decidable P] : (if P then (1 : ℝ) else 0) ≤ 1 := by
-  split_ifs <;> norm_num
-
 lemma integral_ind (p : unitInterval) {A : Seq → Prop} [DecidablePred A]
     (hA : MeasurableSet {X | A X}) :
     ∫ X, (if A X then (1 : ℝ) else 0) ∂(mu p) = (mu p).real {X | A X} := by
@@ -960,7 +955,6 @@ lemma integral_sq_stopSum (p : unitInterval) (N : ℕ) (n : ℕ) :
         (DepPast.integrable p (DepPast.comp₂ (hdMid.mono (by omega)) (xi_dep n)
           (fun a (b : ℤ) => a * (b : ℝ))))
     · exact DepPast.integrable p hdA
-
 
 lemma gr_meas_A (p : unitInterval) (N : ℕ) (n : ℕ) :
     (mu p).real {X | Agr N n X} ≤ (N : ℝ) ^ 2 / (n + 1) := by
@@ -1174,7 +1168,7 @@ namespace Sheffield.Proved
 open Sheffield Sheffield.Proved.Var
 
 /-- `J < ∞` `μ`-a.s. (l.365, used throughout Section 3.1). -/
-theorem Jtime_finite_ae (p : unitInterval) :
+theorem _root_.Sheffield.Jtime_finite_ae (p : unitInterval) :
     ∀ᵐ X ∂(mu p), ∃ j : ℕ, 1 ≤ j ∧ (window X (-(j : ℤ)) (-1)).burgers ≠ [] := by
   filter_upwards [srw_hits p] with X ⟨n, hn⟩
   have hn1 : 1 ≤ n := by
@@ -1364,7 +1358,7 @@ lemma measurableEmbedding_swap : MeasurableEmbedding swapSeq := by
 end Var
 
 /-- **V2** (e.chidef, l.382): `χ = E|X(-J,-1)| ∈ [1, 2]`, and in particular `χ < ∞`. -/
-theorem chi_mem_Icc (p : unitInterval) : chiE p ≠ ∞ ∧ 1 ≤ chi p ∧ chi p ≤ 2 := by
+theorem _root_.Sheffield.chi_mem_Icc (p : unitInterval) : chiE p ≠ ∞ ∧ 1 ≤ chi p ∧ chi p ≤ 2 := by
   have h2 := Var.chiE_le_two p
   have h1 := Var.one_le_chiE p
   have hne : chiE p ≠ ∞ := ne_top_of_le_ne_top (by simp) h2
@@ -1373,7 +1367,7 @@ theorem chi_mem_Icc (p : unitInterval) : chiE p ≠ ∞ ∧ 1 ≤ chi p ∧ chi 
   · have := ENNReal.toReal_mono (by simp) h2; simpa [chi] using this
 
 /-- **V3** (e.chi2, l.386): `χ = 2` iff `E[𝒞(-n,-1) 1_{J>n}] → 0`. -/
-theorem chi_eq_two_iff (p : unitInterval) :
+theorem _root_.Sheffield.chi_eq_two_iff (p : unitInterval) :
     chi p = 2 ↔ Tendsto (tailC p) atTop (𝓝 0) := by
   have e : tailC p = fun n => - ∫ X, (if Jtime X ≤ n then (Var.SJ X : ℝ) else 0) ∂(mu p) :=
     funext (Var.tailC_eq p)
@@ -1386,7 +1380,7 @@ theorem chi_eq_two_iff (p : unitInterval) :
     linarith
 
 /-- **V4, part (a)** (e.zeroexpdis, l.388): `E[𝒟(-J,-1)] = 0`. -/
-theorem integral_disSeg_J (p : unitInterval) :
+theorem _root_.Sheffield.integral_disSeg_J (p : unitInterval) :
     Integrable (fun X => (disSeg X (-(Jtime X : ℤ)) (-1) : ℝ)) (mu p) ∧
     ∫ X, (disSeg X (-(Jtime X : ℤ)) (-1) : ℝ) ∂(mu p) = 0 := by
   have hmeas : Measurable fun X => (disSeg X (-(Jtime X : ℤ)) (-1) : ℝ) :=
@@ -1409,7 +1403,7 @@ theorem integral_disSeg_J (p : unitInterval) :
   linarith
 
 /-- **V4, part (b)** (e.disJ, l.390): `χ = 2` implies `E[|𝒟(-n,-1)| 1_{J>n}] → 0`. -/
-theorem tailD_tendsto_of_chi_eq_two (p : unitInterval) (h : chi p = 2) :
+theorem _root_.Sheffield.tailD_tendsto_of_chi_eq_two (p : unitInterval) (h : chi p = 2) :
     Tendsto (tailD p) atTop (𝓝 0) := by
   have hC := (chi_eq_two_iff p).1 h
   have hle : ∀ n, tailD p n ≤ - tailC p n := by

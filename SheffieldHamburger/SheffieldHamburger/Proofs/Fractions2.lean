@@ -61,8 +61,6 @@ lemma dxs_append (a b : List Burger) : dxs (a ++ b) = dxs a + dxs b := by simp [
 
 lemma dxs_cons (x : Burger) (l : List Burger) : dxs (x :: l) = x.dx + dxs l := by simp [dxs]
 
-lemma dxs_nil : dxs [] = 0 := rfl
-
 lemma dxs_rep {l : List Burger} {b : Burger} (h : ∀ x ∈ l, x = b) :
     dxs l = l.length * b.dx := by
   induction l with
@@ -76,15 +74,6 @@ lemma abs_dx (b : Burger) : |b.dx| = 1 := by cases b <;> simp [Burger.dx]
 lemma abs_dxs_rep {l : List Burger} {b : Burger} (h : ∀ x ∈ l, x = b) :
     |dxs l| = l.length := by
   rw [dxs_rep h, abs_mul, abs_dx]; simp
-
-lemma abs_dxs_le (l : List Burger) : |dxs l| ≤ l.length := by
-  induction l with
-  | nil => simp [dxs]
-  | cons x l ih =>
-    rw [dxs_cons]
-    calc |x.dx + dxs l| ≤ |x.dx| + |dxs l| := abs_add_le _ _
-      _ ≤ 1 + l.length := by rw [abs_dx]; linarith
-      _ = _ := by simp; ring
 
 lemma split_of_notMem {A S l1 l2 : List Burger} {y : Burger} (h : A ++ S = l1 ++ y :: l2)
     (hy : y ∉ S) : ∃ l2', A = l1 ++ y :: l2' ∧ l2 = l2' ++ S := by
@@ -183,7 +172,6 @@ lemma mono_run : ∀ (os : List Demand), Demand.flex ∉ os → ∀ (O : List De
         simp only [odx]
         linarith
     · exact absurd (by simp) hF
-
 
 /-! ## The increment `𝒟_n` through the two stacks -/
 
@@ -301,7 +289,6 @@ lemma D_split (X : Seq) (n M : ℕ) (hNF : VC.NF X)
   · rw [← hB, ← hR]; simp
   · rw [hWb]; simp
 
-
 /-! ## Balance of the stacks gives the bound on `𝒟_n` -/
 
 /-- `T_0(ℓ)`: the net hamburger excess among the top `ℓ` burgers of `X(-∞,0)`. -/
@@ -408,7 +395,6 @@ theorem D_bound (X : Seq) (n : ℕ) {η L : ℝ} (hη0 : 0 ≤ η) (hη : η ≤
     _ ≤ 7 * η * (window X 1 n).length + 4 * L := by
         rw [hℓ0R, hℓ1R, ← hjkR]; nlinarith
 
-
 /-! ## Almost sure ingredients -/
 
 section prob
@@ -490,7 +476,6 @@ lemma aem_Tz (ℓ : ℕ) : AEMeasurable (fun X => (Tz X ℓ : ℝ)) (mu p) := by
   rw [topsum_eq hps M ℓ (by omega)]
 
 end prob
-
 
 /-! ## Measurable bad events -/
 
@@ -673,7 +658,6 @@ lemma tail_int {C₁ C₂ : ℝ} (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
         gcongr
         exact ((summable_nat_add_iff A).2 (summable_gW C₁ hC₂)).sum_le_tsum _
           (fun k _ => gW_nonneg hC₁.le _)
-
 
 /-! ## L13′ -/
 
@@ -887,11 +871,11 @@ theorem Frac2.expE_var_tail (p : unitInterval)
       Tendsto (tailD p) atTop (𝓝 0) :=
   ⟨Frac2.var_o_of_expE p h, Sheffield.Proved.distightness' p (Frac2.var_o_of_expE p h)⟩
 
-/-- **L15** (implicit in the proof of T1, l.750). Statement verbatim from `Statements.lean`. -/
-theorem half_le_of_expE_finite (p : unitInterval)
+/-- **L15** (implicit in the proof of T1, l.750): `E|E| < ∞` implies `p ≥ 1/2`. -/
+theorem _root_.Sheffield.half_le_of_expE_finite (p : unitInterval)
     (h : ∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p) < ∞) : 1 / 2 ≤ (p : ℝ) := by
   obtain ⟨h1, h2⟩ := Frac2.expE_var_tail p h
-  exact (Sheffield.Proved.chivalue p h1 h2).2.2
+  exact (Sheffield.chivalue p h1 h2).2.2
 
 /-- At `p = 0`, `E|E| = ∞` (a corollary of L15). -/
 theorem Frac2.expE_eq_top_of_p_zero (p : unitInterval) (hp0 : (p : ℝ) = 0) :
@@ -900,8 +884,13 @@ theorem Frac2.expE_eq_top_of_p_zero (p : unitInterval) (hp0 : (p : ℝ) = 0) :
   have := half_le_of_expE_finite p (lt_top_iff_ne_top.2 h)
   rw [hp0] at this; norm_num at this
 
-/-- **L7** (`l.stackfraction`, l.551). Statement verbatim from `Statements2.lean`. -/
-theorem stackfraction (p : unitInterval) :
+/-- **L7** (`l.stackfraction`, l.551). If `E|E| < ∞`, then a.s. the fraction of `H` among the top
+`n` elements of `X(-∞,0)` tends to `1/2`. Also, the fractions of `c`, `h`, `F` among the leftmost
+`n` elements of `X(1,∞)` tend a.s. to deterministic constants `a`, `b`, `f` with `a = b`. These
+are all positive if `p < 1`. If `p = 1` there are only `F` symbols, so `a = b = 0` and `f = 1`.
+If `E|E| = ∞`, then a.s. the fraction of `F` among the leftmost `n` elements of `X(1,∞)` tends to
+`0`. -/
+theorem _root_.Sheffield.stackfraction (p : unitInterval) :
     (∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p) < ∞ →
       (∀ᵐ X ∂(mu p), Tendsto (pastFracH X) atTop (𝓝 (1 / 2))) ∧
       ∃ a b f : ℝ, a = b ∧
@@ -914,26 +903,28 @@ theorem stackfraction (p : unitInterval) :
       ∀ᵐ X ∂(mu p), Tendsto (queueFrac X .flex) atTop (𝓝 0)) :=
   stackfraction_aux p (Frac2.expE_eq_top_of_p_zero p)
 
-/-- **L13** (`l.chinot2zerovariance`, l.697). Statement verbatim from `Statements.lean`. -/
-theorem chinot2zerovariance (p : unitInterval) (h : chi p ≠ 2) :
+/-- **L13** (`l.chinot2zerovariance`, l.697): if `χ ≠ 2` then `Var[𝒟_n] = o(n)`. -/
+theorem _root_.Sheffield.chinot2zerovariance (p : unitInterval) (h : chi p ≠ 2) :
     (fun n : ℕ => varD p n) =o[atTop] (fun n : ℕ => (n : ℝ)) := by
-  have hlt : chi p < 2 := lt_of_le_of_ne (Sheffield.Proved.chi_mem_Icc p).2.2 h
-  exact Frac2.var_o_of_expE p (Sheffield.Proved.expEfinite p hlt).1
+  have hlt : chi p < 2 := lt_of_le_of_ne (Sheffield.chi_mem_Icc p).2.2 h
+  exact Frac2.var_o_of_expE p (Sheffield.expEfinite p hlt).1
 
-/-- **L2** (`l.chigives`, l.412). Statement verbatim from `Statements.lean`. -/
-theorem chigives (p : unitInterval) (h : chi p ≠ 2) :
+/-- **L2** (`l.chigives`, l.412): if `χ ≠ 2` then `Var[𝒟_n] = o(n)` and
+`E[|𝒟(-n,-1)| 1_{J>n}] → 0`. -/
+theorem _root_.Sheffield.chigives (p : unitInterval) (h : chi p ≠ 2) :
     (fun n : ℕ => varD p n) =o[atTop] (fun n : ℕ => (n : ℝ)) ∧
       Tendsto (tailD p) atTop (𝓝 0) :=
   ⟨chinot2zerovariance p h, Sheffield.Proved.distightness' p (chinot2zerovariance p h)⟩
 
-/-- **L1** (`l.pchivariance`, l.366). Statement verbatim from `Statements.lean`. -/
-theorem pchivariance (p : unitInterval) :
+/-- **L1** (`l.pchivariance`, l.366). If `p ≤ 1/2` then `χ = 2` and `n⁻¹ Var[𝒟_n] → 1 - 2p`. If
+`p ≥ 1/2` then `χ = 1/p` and `n⁻¹ Var[𝒟_n] → 0`. -/
+theorem _root_.Sheffield.pchivariance (p : unitInterval) :
     ((p : ℝ) ≤ 1 / 2 → chi p = 2 ∧
         Tendsto (fun n : ℕ => varD p n / n) atTop (𝓝 (1 - 2 * p))) ∧
       (1 / 2 ≤ (p : ℝ) → chi p = 1 / p ∧
         Tendsto (fun n : ℕ => varD p n / n) atTop (𝓝 0)) := by
   by_cases hχ : chi p = 2
-  · obtain ⟨hp, ho⟩ := Sheffield.Proved.p12 p hχ
+  · obtain ⟨hp, ho⟩ := Sheffield.p12 p hχ
     have ht : Tendsto (fun n : ℕ => varD p n / n) atTop (𝓝 (1 - 2 * p)) := by
       have h0 := ho.tendsto_div_nhds_zero
       have h1 := h0.add_const (1 - 2 * (p : ℝ))
@@ -948,12 +939,11 @@ theorem pchivariance (p : unitInterval) :
     have : (1 : ℝ) - 2 * p = 0 := by rw [hp2]; norm_num
     rwa [this] at ht
   · obtain ⟨hvar, htail⟩ := chigives p hχ
-    obtain ⟨-, hχp, hp⟩ := Sheffield.Proved.chivalue p hvar htail
+    obtain ⟨-, hχp, hp⟩ := Sheffield.chivalue p hvar htail
     have ht : Tendsto (fun n : ℕ => varD p n / n) atTop (𝓝 0) := hvar.tendsto_div_nhds_zero
     refine ⟨fun hp' => ?_, fun _ => ⟨hχp, ht⟩⟩
     exfalso
     have hp2 : (p : ℝ) = 1 / 2 := le_antisymm hp' hp
     exact hχ (by rw [hχp, hp2]; norm_num)
-
 
 end Sheffield.Proved

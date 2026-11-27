@@ -78,17 +78,6 @@ lemma measurableSet_ev (N : ℕ) (w : List Sym) : MeasurableSet {X : Seq | segN 
       rw [← h, segN_length]
     rw [this]; exact MeasurableSet.empty
 
-lemma meas_red (N : ℕ) : MeasurableSet {X : Seq | reduce (segN X 1 N) = Reduced.empty} := by
-  have : {X : Seq | reduce (segN X 1 N) = Reduced.empty} =
-      ⋃ w ∈ {w : List Sym | reduce w = Reduced.empty}, {X : Seq | segN X 1 N = w} := by
-    ext X
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion]
-    constructor
-    · intro h; exact ⟨_, h, rfl⟩
-    · rintro ⟨w, hw, rfl⟩; exact hw
-  rw [this]
-  exact MeasurableSet.biUnion (Set.to_countable _) (fun w _ => measurableSet_ev N w)
-
 lemma prod_range_getD {M : Type*} [CommMonoid M] (g : Sym → M) (w : List Sym) :
     ∏ i ∈ Finset.range w.length, g (w.getD i Sym.flex) = (w.map g).prod := by
   induction w with
@@ -535,7 +524,7 @@ theorem subexp_lower (p : unitInterval) : ∃ K : ℝ, 0 < K ∧ ∃ m₀ : ℕ,
     nlinarith
   exact hB.trans hA
 
-/-- **U14.4**: `n⁻¹ log μ{X(1,n) = ∅} → 0`, along even `n` (see `Sheffield.Proved.logprobtozero`). -/
+/-- **U14.4**: `n⁻¹ log μ{X(1,n) = ∅} → 0`, along even `n` (see `Sheffield.logprobtozero`). -/
 theorem logprobtozero_aux (p : unitInterval) :
     Tendsto (fun m : ℕ =>
         Real.log (mu p {X | window X 1 (2 * m) = Reduced.empty}).toReal / (2 * m : ℝ))
@@ -891,15 +880,26 @@ namespace Sheffield.Proved
 
 open Sheffield.Proved.SE
 
-/-- **U14** (e.logprobtozero, l.883): `n⁻¹ log μ{X(1,n) = ∅} → 0`, along even `n`. -/
-theorem logprobtozero (p : unitInterval) :
+/-- **U14** (e.logprobtozero, l.883): `n⁻¹ log μ{X(1,n) = ∅} → 0`, along even `n`.
+
+FAITHFULNESS NOTE: for odd `n` the event is empty (a word reducing to `∅` has even length), so
+`log 0 = -∞` and the paper's limit only makes sense along even `n`. We write `n = 2m`. -/
+theorem _root_.Sheffield.logprobtozero (p : unitInterval) :
     Tendsto (fun m : ℕ =>
         Real.log (mu p {X | window X 1 (2 * m) = Reduced.empty}).toReal / (2 * m : ℝ))
       atTop (𝓝 0) :=
   logprobtozero_aux p
 
-/-- **U15** (l.892): the infinite-volume limit. -/
-theorem infinite_volume_limit (p : unitInterval) (S : Finset ℤ) (v : ℤ → Sym) :
+/-- **U15** (l.892). Sample `X(1)…X(N)` conditioned on `X(1,N) = ∅`, pick `k` uniformly in
+`{1, …, N}`, and recenter at `k`. As `N → ∞` (along even `N`), the law of the recentered sequence
+converges locally to `μ`: for every finite window `S ⊆ ℤ` and every pattern `v`, the probability
+that `X(k+i) = v(i)` for all `i ∈ S` tends to `μ{X(i) = v(i), i ∈ S}`.
+
+FAITHFULNESS NOTE: the paper does not say what the recentered sequence is outside `[1,N]`. We keep
+the `μ`-samples there (the conditioning only involves `X(1), …, X(N)`). This affects only a
+fraction `O(|S|/N)` of the `k`, so it does not change the limit. Convergence in law of a
+`Θ^ℤ`-valued process is expressed through cylinder events (local convergence). -/
+theorem _root_.Sheffield.infinite_volume_limit (p : unitInterval) (S : Finset ℤ) (v : ℤ → Sym) :
     Tendsto (fun m : ℕ =>
         (∑ k ∈ Finset.Icc (1 : ℤ) (2 * m),
           (ProbabilityTheory.cond (mu p) {X | window X 1 (2 * m) = Reduced.empty}

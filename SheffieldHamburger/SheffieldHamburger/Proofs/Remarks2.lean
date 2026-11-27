@@ -1,9 +1,9 @@
 import SheffieldHamburger.Proofs.Remarks
 
 /-!
-# Proofs of `Statements3.lean`, part 2
+# Further claims of the paper (Section 4 and smaller claims), part 2
 
-Namespace `Sheffield.Proved`; statements verbatim from `Statements3.lean`.
+The theorems are `Sheffield.X`; helper lemmas are in namespace `Sheffield.Proved`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Asymptotics
@@ -102,7 +102,9 @@ lemma rmk2_mart_sq_le {Ω : Type*} [m0 : MeasurableSpace Ω] {P : Measure Ω}
     have : ∫ x, g x ^ 2 ∂P ≤ 4 * k := ih
     linarith
 
-theorem variance_C_D (p : unitInterval) (S₀ : EStack) (hS₀ : S₀.Valid) (N : ℕ) :
+/-- **l.620**: for a fixed valid initial stack `S₀` and `N`, `Var[𝒞_N] = N` and
+`Var[𝒟_N] ≤ 4N`. -/
+theorem _root_.Sheffield.variance_C_D (p : unitInterval) (S₀ : EStack) (hS₀ : S₀.Valid) (N : ℕ) :
     variance (fun X => (S₀.Cfrom X N : ℝ)) (mu p) = N ∧
       variance (fun X => (S₀.Dfrom X N : ℝ)) (mu p) ≤ 4 * N := by
   constructor
@@ -688,7 +690,12 @@ lemma rmk2_EV_burger (i : ℕ) :
 
 end Explore3
 
-theorem explored_add_order {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.814, burgers and vertices.** With `T` a spanning tree and `w` its Mullin word: a burger
+produced at step `i` is added the first time its vertex is part of `U_k` (it is a vertex of
+`U_{i+1}` but not of `U_i`), and if it is ordered at step `j` (`FinMatch w i j`), then this is the
+first time its vertex lies in the interior of `U_k` (it is interior to `U_{j+1}` but not to
+`U_j`). Brute-force checked for all tree-rooted planar maps with at most 4 edges. -/
+theorem _root_.Sheffield.explored_add_order {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.IsSpanningTree T) (r : D) (i : ℕ)
     (hi : i < Fintype.card D) (hb : ∃ b, (M.mullinWord r T)[i]? = some (.burger b)) :
     (M.burgerVert T r i ∈ M.exploredVerts T r (i + 1) ∧
@@ -799,7 +806,20 @@ lemma rmk2_stack_map (w : List Sym) :
   unfold matchRun reduce
   rw [h]; rfl
 
-theorem explored_boundary_eq_stack {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.814, boundary of `U_k` = stack.** Let `T` be a spanning tree, `w` the Mullin word and
+`N = 2n`. Then:
+1. the burger vertices of different burger positions are different, and differ from the root and
+   the dual root (every vertex of `T` other than the root is one hamburger, every vertex of `T'`
+   other than the dual root is one cheeseburger);
+2. for `1 ≤ k < N`, the boundary vertices of `U_k` other than the root and the dual root are
+   exactly the vertices of the burgers on the stack at time `k`, i.e. of the burgers of the reduced
+   word `X(1,k)` (the stack of `matchRun`, whose burger list is the burger stack of `reduce`).
+
+FAITHFULNESS NOTE: the paper says "outer boundary vertices"; since `U_k` is a disk
+(`explored_simply_connected`) all boundary vertices are outer. The stack is identified through
+`matchRun`, which tracks positions; `(matchRun w).stack.map Prod.snd = (reduce w).burgers` is
+part of the statement. Brute-force checked for all tree-rooted planar maps with at most 4 edges. -/
+theorem _root_.Sheffield.explored_boundary_eq_stack {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.IsSpanningTree T) (r : D) :
     (∀ i j, i < Fintype.card D → j < Fintype.card D →
         (∃ b, (M.mullinWord r T)[i]? = some (.burger b)) →
@@ -1171,7 +1191,18 @@ lemma rmk2_sum_open (X : Finset D) (hX : ∀ x, M.α x ∈ X ↔ x ∈ X) (i : �
 
 end Dist
 
-theorem tree_distance_walk {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
+/-- **l.810, the lattice walk.** Let `T` be a spanning tree and `d_i = tour^i r`. Let `d_1(e_i)` be
+the number of `T`-edges between the vertex of `d_i` and the root (the vertex of `r`), and
+`d_2(e_i)` the number of `T'`-edges between the dual vertex (face) of `d_i` and the dual root (the
+face of `r`). Then `(d_1(e_i), d_2(e_i))` is the walk whose steps are recorded by the Mullin word:
+`H`/`h` move the first coordinate up/down, `C`/`c` the second.
+
+FAITHFULNESS NOTE: the paper defines the word *from* this walk; we defined `mullinWord` by first
+and second visits (`DefsBlocksMaps.lean`), and this theorem states that the two definitions agree. The
+tree distance is the graph distance in `T` (resp. in `T'` on the dual map). The `Q`-edge `e_i` has
+`V`-endpoint the vertex of `d_i` and `F`-endpoint the face of `d_i` in the dual map. Brute-force
+checked for all tree-rooted planar maps with at most 4 edges. -/
+theorem _root_.Sheffield.tree_distance_walk {D : Type*} [Fintype D] [DecidableEq D] (M : CombMap D)
     (hM : M.IsPlanar) (T : Finset D) (hT : M.IsSpanningTree T) (r : D) (i : ℕ)
     (hi : i ≤ Fintype.card D) :
     ((M.edgeGraph T).dist (Quot.mk _ r) (Quot.mk _ ((M.tour T)^[i] r)) : ℤ) =
@@ -1713,7 +1744,6 @@ lemma rmk2_A_eq (p : unitInterval) (hp : (p : ℝ) = 1) (n : ℤ) (s : Finset �
     (rmk2_window_sym p hp s β β' (n - M) (M + 1)).symm)
 
 lemma rmk2_card_burger : Fintype.card Burger = 2 := rfl
-
 lemma rmk2_A_val (p : unitInterval) (hp : (p : ℝ) = 1) (n : ℤ) (s : Finset ℕ)
     (β : ℕ → Burger) :
     (mu p) {X | ∀ i ∈ s, rmkGs n X i = β i} = ((2 : ℝ≥0∞) ^ s.card)⁻¹ := by
@@ -1756,7 +1786,9 @@ lemma rmk2_fair_singleton (b : Burger) : fairBurgerLaw {b} = 2⁻¹ := by
 
 end POneFinal
 
-theorem p_one_stack_iid (p : unitInterval) (hp : (p : ℝ) = 1) (n : ℤ) :
+/-- **l.329, l.347**: when `p = 1`, for each fixed `n` the burger stack `X(-∞,n)` (read from the
+top) is an i.i.d. sequence of fair `C`/`H` symbols. -/
+theorem _root_.Sheffield.p_one_stack_iid (p : unitInterval) (hp : (p : ℝ) = 1) (n : ℤ) :
     (mu p).map (fun X => pastStackSeq X n) = Measure.infinitePi (fun _ : ℕ => fairBurgerLaw) := by
   classical
   have hae : (fun X => pastStackSeq X n) =ᵐ[mu p] (fun X i => rmkGs n X i) :=

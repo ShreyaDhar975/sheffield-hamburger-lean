@@ -1,4 +1,4 @@
-# Independent brute-force check of Statements2.lean Section 4, transcribing the Lean defs literally.
+# Independent brute-force check of the Section 4 definitions (DefsBlocksMaps.lean), transcribing the Lean defs literally.
 import itertools, sys
 from collections import Counter
 

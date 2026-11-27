@@ -30,7 +30,6 @@ open Sheffield Sheffield.Proved
 def pushes (S : EStack) (bs : List Burger) : EStack := S.run (bs.map Sym.burger)
 
 lemma pushes_nil (S : EStack) : pushes S [] = S := rfl
-
 lemma pushes_cons (S : EStack) (b : Burger) (l : List Burger) :
     pushes S (b :: l) = pushes (S.push b) l := rfl
 
@@ -226,10 +225,6 @@ lemma cnt_congr {s t : ℕ → Burger} {L : ℕ} (h : ∀ i < L, s i = t i) (c :
   congr 1
   exact Finset.filter_congr fun i hi => by rw [h i (Finset.mem_range.1 hi)]
 
-lemma Tsum_congr {s t : ℕ → Burger} {L : ℕ} (h : ∀ i < L, s i = t i) : Tsum s L = Tsum t L := by
-  unfold Tsum
-  exact Finset.sum_congr rfl fun i hi => by rw [h i (Finset.mem_range.1 hi)]
-
 lemma cnt_two (s : ℕ → Burger) (L : ℕ) (c : Burger) :
     2 * (cnt s L c : ℤ) = L + c.dx * Tsum s L := by
   induction L with
@@ -378,7 +373,6 @@ lemma sandwich (S S' : EStack) (hS : S.Valid) (hS' : S'.Valid) (htip : S.tip = S
   unfold disp
   rw [htip, abs_le]
   constructor <;> linarith
-
 
 /-! ## 4. The stationary walk is a run (via `bridge`) -/
 
@@ -762,7 +756,6 @@ theorem dsmall_C (p : unitInterval) (hp : 1 / 2 < (p : ℝ)) (S₀ : EStack) (hS
         exact ENNReal.ofReal_le_ofReal (by linarith)
     _ ≤ ε := hrε
 
-
 /-! ## 7. The one-sided path space and the comparison of the two paths -/
 
 /-- The one-sided path space `C([0,T], ℝ²)`. -/
@@ -804,7 +797,7 @@ lemma Cfrom_eq (S₀ : EStack) (hS₀ : S₀.Valid) (X : Seq) (j : ℕ) :
   rw [Sheffield.Proved.run_tip2 hS₀]
   have h := BM.Cwalk_add_sub X 0 j
   simp only [zero_add] at h
-  rw [(Sheffield.Proved.Cwalk_zero_Dwalk_zero X).1, sub_zero] at h
+  rw [(Sheffield.Cwalk_zero_Dwalk_zero X).1, sub_zero] at h
   rw [h]
   unfold window
   rw [Sheffield.Proved.cntW_reduce]
@@ -833,7 +826,7 @@ lemma norm_Yp_sub_Zp_le (S₀ : EStack) (hS₀ : S₀.Valid) (X : Seq) {ε T : �
   have hu0 : 0 ≤ u := div_nonneg t.2.1 hε2.le
   have huT : u ≤ (⌈T / ε ^ 2⌉₊ : ℝ) :=
     (div_le_div_of_nonneg_right t.2.2 hε2.le).trans (Nat.le_ceil _)
-  rw [Sheffield.Proved.interpSum_eq_linInterp _ _ _ (by
+  rw [Sheffield.interpSum_eq_linInterp _ _ _ (by
     rw [abs_of_nonneg hu0]; push_cast; linarith)]
   have hfl0 : 0 ≤ ⌊u⌋ := Int.floor_nonneg.2 hu0
   have hfl1 : ⌊u⌋ + 1 ≤ ((BM.hor ε T : ℕ) : ℤ) := by
@@ -935,7 +928,6 @@ lemma measurable_Yp (S₀ : EStack) (ε T : ℝ) :
   rw [ContinuousMap.measurable_iff_eval]
   intro t
   exact (measurable_interpSumFrom _ _ _).const_smul ε
-
 
 /-! ## 9. Weak convergence of the restricted stationary path -/
 
@@ -1202,7 +1194,7 @@ theorem tendsto_Zp (p : unitInterval) (T : ℝ) (hT : 0 < T)
   refine ⟨fun ε => (measurable_Zp ε T).aemeasurable,
     aemeasurable_bmLimitPathPos P' B hB _ T, ?_⟩
   apply tendsto_of_tight_of_charFunDual0
-  · obtain ⟨s, hs, ht⟩ := BM.T1_tight p T hT (Sheffield.Proved.wordlength p)
+  · obtain ⟨s, hs, ht⟩ := BM.T1_tight p T hT (Sheffield.wordlength p)
     refine ⟨s, hs, ?_⟩
     have := isTight_map (continuous_restr T) ht
     convert this using 1
@@ -1233,8 +1225,8 @@ theorem tendsto_Zp (p : unitInterval) (T : ℝ) (hT : 0 < T)
     simp only [ProbabilityMeasure.coe_mk]
     rw [e2, charFun_bm0 T P' B hB hind (BM.alpha_nonneg _) I L, ← gaussCF_reindex]
     simp only [e1, charFunDual_map]
-    exact BM.T1_charFun_walk_proved p T hT (Sheffield.Proved.pchivariance p)
-      (Sheffield.Proved.wordlength p)
+    exact BM.T1_charFun_walk_proved p T hT (Sheffield.pchivariance p)
+      (Sheffield.wordlength p)
       (fun hchi => BM.T1_EF_small p hchi (BM.S7_burgerless_proved p hchi)) (Iim I)
       (L.comp (Phi I))
 
@@ -1263,8 +1255,17 @@ namespace Sheffield.Proved
 
 open Sheffield
 
-/-- **R1** (`r.generalization`, l.757), verbatim. -/
-theorem generalization (p : unitInterval) (T : ℝ) (hT : 0 < T)
+/-- **R1** (`r.generalization`, l.757). When `p ≤ 1/2`, the conclusion of T1 holds on `[0, ∞)`
+with an arbitrary time-zero stack `S₀` in place of `X(-∞,0)`. When `p > 1/2` it holds for every
+well-balanced `S₀`. As in `brownianlimit`, we fix a compact interval `[0, T]`, quantify over all
+bounded continuous test functions, and use any realization of two independent standard Brownian
+motions.
+
+FAITHFULNESS NOTE: the paper gives no proof (it is a remark). "Arbitrary stack" is read as an
+arbitrary *valid* embedded stack (`EStack.Valid`: infinitely many burgers of each type), since
+otherwise the dynamics is undefined (an order may find no burger). We normalize `A_0 = 0` by
+subtracting the tip of `S₀`. -/
+theorem _root_.Sheffield.generalization (p : unitInterval) (T : ℝ) (hT : 0 < T)
     {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P']
     (B : Fin 2 → ℝ≥0 → Ω' → ℝ) (hB : ∀ i, IsBrownianReal (B i) P')
     (hind : iIndepFun (fun i ω => fun t => B i t ω) P') :
@@ -1282,10 +1283,3 @@ theorem generalization (p : unitInterval) (T : ℝ) (hT : 0 < T)
       (Gen.dsmall_C p hp S₀ hS₀ hwb) F⟩
 
 end Sheffield.Proved
-
-#print axioms Sheffield.Proved.generalization
-
--- The proved statement is literally the one in `Statements2.lean`.
-universe u in
-example : type_of% @Sheffield.generalization.{u} = type_of% @Sheffield.Proved.generalization.{u} :=
-  rfl

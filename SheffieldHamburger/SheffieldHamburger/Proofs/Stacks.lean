@@ -95,8 +95,6 @@ lemma step_cases (x : Sym) : (∃ b, x = .burger b) ∨ ∃ o : Demand, x = o.to
   · exact Or.inr ⟨.ord b, rfl⟩
   · exact Or.inr ⟨.flex, rfl⟩
 
-lemma step_burger (S : EStack) (b : Burger) : S.step (.burger b) = S.push b := rfl
-
 lemma step_demand {T : EStack} (hT : T.Valid) (o : Demand) :
     ∃ m, o.fills (T.stack m) = true ∧ (∀ i < m, o.fills (T.stack i) = false) ∧
       T.step o.toSym = consAt T m := by
@@ -288,7 +286,7 @@ lemma step_le {S S' : EStack} (hS : S.Valid) (hS' : S'.Valid) (hle : S.le S') (x
 
 /-- **L8** (`l.monotonicity`, l.608): if `S₀ ≤ S̃₀` and both evolve under the same symbols, then
 `S_n ≤ S̃_n` for all `n`. -/
-theorem monotonicity (S S' : EStack) (hS : S.Valid) (hS' : S'.Valid) (hle : S.le S')
+theorem _root_.Sheffield.monotonicity (S S' : EStack) (hS : S.Valid) (hS' : S'.Valid) (hle : S.le S')
     (xs : List Sym) : (S.run xs).le (S'.run xs) := by
   induction xs generalizing S S' with
   | nil => exact hle
@@ -383,7 +381,7 @@ lemma cnt_cases (x : Sym) : x.cnt = 1 ∨ x.cnt = -1 := by
 
 /-- **L9, deterministic core** (proof of `l.condexpbound`, l.624): changing one symbol `X(j)`
 changes `𝒟_N` by at most `2`. -/
-theorem dis_change_le_two (S₀ : EStack) (hS₀ : S₀.Valid) (xs : List Sym) (j : ℕ)
+theorem _root_.Sheffield.dis_change_le_two (S₀ : EStack) (hS₀ : S₀.Valid) (xs : List Sym) (j : ℕ)
     (y : Sym) : |(S₀.run (xs.set j y)).tip.1 - (S₀.run xs).tip.1| ≤ 2 := by
   rcases lt_or_ge j xs.length with hj | hj
   · have e1 : S₀.run xs = ((S₀.run (xs.take j)).step xs[j]).run (xs.drop (j + 1)) := by
@@ -713,8 +711,17 @@ lemma int_bounds (b₀ : Burger) (xs : List Sym) (M : ℝ)
       push_cast; linarith
     exact_mod_cast this
 
-/-- **L12a, part (a)** (deterministic half of `l.wordlength`, l.690). -/
-theorem wordlength_det_stack (b₀ : Burger) (xs : List Sym) (M : ℝ)
+/-- **L12a, part (a)** (deterministic half of `l.wordlength`, l.690). Start from the alternating
+stack. If `|𝒟_k|, |𝒞_k| ≤ M` for all `k ≤ n`, then no burger of `S₀` at depth `≥ 2M + 2` is
+consumed. Precisely, let `d₀ = ⌈2M+2⌉`. At every time `k`, the part of the embedded stack `S_k`
+below height `-d₀` is exactly the part of `S₀` below depth `d₀`: the same burgers, at the same
+positions in the plane. The depth of height `-d₀` in `S_k` is `𝒞_k + d₀`.
+
+FAITHFULNESS NOTE (constant correction): the paper (with `M = a√n/5`) claims that no burger
+strictly below height `-2a√n/5` is consumed. Its argument is off by `O(1)`: the bottom of the
+consumed burger's edge and the `±1` zigzag of the alternating stack are ignored. We use depth
+`2M + 2`, for which the argument goes through. -/
+theorem _root_.Sheffield.wordlength_det_stack (b₀ : Burger) (xs : List Sym) (M : ℝ)
     (h : ∀ k ≤ xs.length, |(((EStack.alternating b₀).run (xs.take k)).tip.1 : ℝ)| ≤ M ∧
       |(((EStack.alternating b₀).run (xs.take k)).tip.2 : ℝ)| ≤ M) :
     ∀ k ≤ xs.length,
@@ -732,8 +739,13 @@ theorem wordlength_det_stack (b₀ : Burger) (xs : List Sym) (M : ℝ)
   rw [ht]
   exact ⟨h5, h6⟩
 
-/-- **L12a, part (b)** (deterministic half of `l.wordlength`, l.690). -/
-theorem wordlength_det (b₀ : Burger) (xs : List Sym) (M : ℝ)
+/-- **L12a, part (b)** (deterministic half of `l.wordlength`, l.690): under the same hypothesis,
+`|X(1,i)| ≤ 5M + 6` for all `i ≤ n`.
+
+FAITHFULNESS NOTE (constant correction): the paper claims `|X(1,i)| < a√n = 5M`. The `O(1)`
+slack in its argument (see `wordlength_det_stack`) gives `5M + 6`. This makes no difference to
+`l.wordlength`, whose constants absorb it. -/
+theorem _root_.Sheffield.wordlength_det (b₀ : Burger) (xs : List Sym) (M : ℝ)
     (h : ∀ k ≤ xs.length, |(((EStack.alternating b₀).run (xs.take k)).tip.1 : ℝ)| ≤ M ∧
       |(((EStack.alternating b₀).run (xs.take k)).tip.2 : ℝ)| ≤ M) :
     ∀ i ≤ xs.length, ((reduce (xs.take i)).length : ℝ) ≤ 5 * M + 6 := by

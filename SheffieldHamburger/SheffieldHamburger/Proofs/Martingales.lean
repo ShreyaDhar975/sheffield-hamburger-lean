@@ -174,7 +174,7 @@ end azuma
 /-- **L10** (`l.martingalebound`, l.653, Azuma type). If `β_j` is a martingale with `β_0 = 0` and
 increments of magnitude at most `1`, then for real `a > 0` and integer `n > 0`,
 `P(max_{1 ≤ j ≤ n} n^{-1/2} β_j ≥ a) ≤ e^{-a + 1/2}`. -/
-theorem martingalebound {Ω : Type*} [m₀ : MeasurableSpace Ω] {P : Measure Ω}
+theorem _root_.Sheffield.martingalebound {Ω : Type*} [m₀ : MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {ℱ : Filtration ℕ m₀} {β : ℕ → Ω → ℝ} (hβ : Martingale β ℱ P)
     (h0 : ∀ᵐ ω ∂P, β 0 ω = 0) (hinc : ∀ j, ∀ᵐ ω ∂P, |β (j + 1) ω - β j ω| ≤ 1)
     (a : ℝ) (ha : 0 < a) (n : ℕ) (hn : 0 < n) :
@@ -282,7 +282,7 @@ finite. It equals `E[ψ(Z_1)] E[T]` (eqn::stoppingtotal, l.434).
 
 FAITHFULNESS NOTE: `T` is `ℕ`-valued. Since `E[T] < ∞` forces `T < ∞` a.s., this loses nothing.
 We also state the identity from the proof, which is stronger than the lemma's "finite". -/
-theorem wald {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] {P : Measure Ω}
+theorem _root_.Sheffield.wald {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] {P : Measure Ω}
     [IsProbabilityMeasure P] (Z : ℕ → Ω → E) (hZ : ∀ i, Measurable (Z i))
     (hind : iIndepFun Z P) (hid : ∀ i, IdentDistrib (Z i) (Z 0) P P)
     (ψ : E → ℝ) (hψ : Measurable ψ) (hψi : Integrable (fun ω => ψ (Z 0 ω)) P)

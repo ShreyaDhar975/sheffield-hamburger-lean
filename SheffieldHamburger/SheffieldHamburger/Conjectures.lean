@@ -1,6 +1,6 @@
-import SheffieldHamburger.Statements2
-import SheffieldHamburger.Statements
-import SheffieldHamburger.Statements3
+import SheffieldHamburger.DefsBlocksMaps
+import SheffieldHamburger.Defs
+import SheffieldHamburger.DefsRemarks
 
 /-!
 # Conjectures, open problems and cited background results of the paper
@@ -24,7 +24,7 @@ interface is instantiated by the real objects; with a degenerate instantiation i
 false, and we do not claim otherwise.
 
 Claims that follow from proved results (phase transition, parameter relations, FK weight identity)
-are theorems in `Statements3.lean` / `Proofs/Remarks.lean`, not here.
+are theorems in `Proofs/Remarks.lean` and `Proofs/Remarks2.lean`, not here.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology

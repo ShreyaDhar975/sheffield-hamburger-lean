@@ -10,10 +10,13 @@ open Sheffield
 
 /-! ## Walks (D1 a,b) -/
 
-theorem Cwalk_zero_Dwalk_zero (X : Seq) : Cwalk X 0 = 0 ∧ Dwalk X 0 = 0 := by
+/-- **D1, part (a)** (`andef`, l.323): `𝒞_0 = 𝒟_0 = 0`. -/
+theorem _root_.Sheffield.Cwalk_zero_Dwalk_zero (X : Seq) : Cwalk X 0 = 0 ∧ Dwalk X 0 = 0 := by
   simp [Cwalk, Dwalk, walk]
 
-theorem walk_sub_walk (f : ℤ → ℤ) (n : ℤ) : walk f n - walk f (n - 1) = f n := by
+/-- **D1, part (b)** (`andef`, l.323): `walk f n - walk f (n-1) = f n` for all `n ∈ ℤ`. In
+particular `𝒞_n - 𝒞_{n-1} = \cou(Y(n))` and `𝒟_n - 𝒟_{n-1} = \dis(Y(n))`. -/
+theorem _root_.Sheffield.walk_sub_walk (f : ℤ → ℤ) (n : ℤ) : walk f n - walk f (n - 1) = f n := by
   rcases lt_trichotomy n 0 with h | h | h
   · have h1 : ¬ 0 ≤ n := by omega
     have h2 : ¬ 0 ≤ n - 1 := by omega
@@ -161,7 +164,9 @@ lemma mem_segN (Z : Seq) (a : ℤ) (m : ℕ) (z : Sym) :
     z ∈ segN Z a m ↔ ∃ i : ℕ, i < m ∧ Z (a + i) = z := by
   simp [segN]
 
-theorem Cwalk_eq_couSeg (X : Seq) (n : ℤ) :
+/-- **D1, part (c)** (l.323): `𝒞_n = \cou(Y(1,n))` for `n ≥ 0` and `𝒞_n = -\cou(Y(n+1,0))` for
+`n < 0`. -/
+theorem _root_.Sheffield.Cwalk_eq_couSeg (X : Seq) (n : ℤ) :
     Cwalk X n = if 0 ≤ n then couSeg X 1 n else -couSeg X (n + 1) 0 := by
   unfold couSeg Cwalk walk
   split_ifs with h
@@ -176,7 +181,13 @@ theorem Cwalk_eq_couSeg (X : Seq) (n : ℤ) :
     rw [this, segment_eq_segN, cntW_segN, show ((0:ℤ) - (n + 1) + 1).toNat = (-n).toNat by omega]
     try simp [add_assoc]
 
-theorem Dwalk_eq_disSeg (X : Seq) (n : ℤ)
+/-- **D1, part (d)** (l.323): `𝒟_n = \dis(Y(1,n))` for `n ≥ 0` and `𝒟_n = -\dis(Y(n+1,0))` for
+`n < 0`.
+
+FAITHFULNESS NOTE: `\dis` is only defined on `F`-free words. `Y` contains an `F` only at an
+unmatched flexible order (the junk value of `Y`, a `μ`-null event by P2). So we assume that `Y`
+has no `F` in the relevant range. -/
+theorem _root_.Sheffield.Dwalk_eq_disSeg (X : Seq) (n : ℤ)
     (hY : ∀ k, min 1 (n + 1) ≤ k → k ≤ max n 0 → Y X k ≠ .flex) :
     Dwalk X n = if 0 ≤ n then disSeg X 1 n else -disSeg X (n + 1) 0 := by
   unfold disSeg Dwalk walk
@@ -245,7 +256,8 @@ lemma sum_clamp {E : Type*} [AddCommGroup E] [Module ℝ E] (b : ℤ → E) (L m
     · intro h
       exact absurd (Finset.mem_Ico.2 ⟨le_rfl, hlt⟩) h
 
-theorem interpSum_eq_linInterp (a : ℤ → ℝ × ℝ) (L : ℕ) (t : ℝ) (ht : |t| ≤ L) :
+/-- The piecewise linear interpolation agrees with its finite-sum formula on `[-L, L]`. -/
+theorem _root_.Sheffield.interpSum_eq_linInterp (a : ℤ → ℝ × ℝ) (L : ℕ) (t : ℝ) (ht : |t| ≤ L) :
     interpSum a L t = linInterp a t := by
   unfold interpSum linInterp
   rcases le_or_gt 0 t with h0 | h0
@@ -301,7 +313,8 @@ theorem interpSum_eq_linInterp (a : ℤ → ℝ × ℝ) (L : ℕ) (t : ℝ) (ht 
       simp only [h3]
       module
 
-theorem rescaledPath_apply (X : Seq) {ε T : ℝ} (hε : ε ≠ 0) (t : Set.Icc (-T) T) :
+/-- `rescaledPath X ε T` really is `t ↦ ε A_{t/ε²}` on `[-T, T]`. -/
+theorem _root_.Sheffield.rescaledPath_apply (X : Seq) {ε T : ℝ} (hε : ε ≠ 0) (t : Set.Icc (-T) T) :
     rescaledPath X ε T t = ε • Apath X ((t : ℝ) / ε ^ 2) := by
   show ε • interpSum (Aint X) (⌈T / ε ^ 2⌉₊ + 1) ((t:ℝ) / ε ^ 2) = _
   have hε2 : 0 < ε^2 := by positivity
@@ -323,7 +336,8 @@ lemma symLaw_map_swap (p : unitInterval) : (symLaw p).map Sym.swap = symLaw p :=
   simp only [Measure.map_smul _ hm.aemeasurable, Measure.map_dirac' hm, Sym.swap, Burger.swap]
   abel
 
-theorem measurePreserving_swapSeq (p : unitInterval) :
+/-- Symmetry: the H/C swap preserves `μ`. -/
+theorem _root_.Sheffield.measurePreserving_swapSeq (p : unitInterval) :
     MeasurePreserving swapSeq (mu p) (mu p) := by
   have hm : Measurable Sym.swap := Measurable.of_discrete
   refine ⟨measurable_pi_iff.2 (fun n => hm.comp (measurable_pi_apply n)), ?_⟩
@@ -333,7 +347,8 @@ theorem measurePreserving_swapSeq (p : unitInterval) :
   simp only [symLaw_map_swap] at this
   exact this
 
-theorem measurePreserving_shiftSeq (p : unitInterval) :
+/-- Stationarity: the shift preserves `μ`. -/
+theorem _root_.Sheffield.measurePreserving_shiftSeq (p : unitInterval) :
     MeasurePreserving shiftSeq (mu p) (mu p) := by
   refine ⟨measurable_pi_iff.2 (fun n => measurable_pi_apply (n+1)), ?_⟩
   unfold mu
@@ -341,9 +356,6 @@ theorem measurePreserving_shiftSeq (p : unitInterval) :
     (f := fun n : ℤ => n + 1) (add_left_injective 1)
 
 /-! ## Matching -/
-
-/-- Same definition as `Sheffield.segIdx` in `Statements.lean`. -/
-def segIdx (a b : ℤ) : List ℤ := (List.range (b - a + 1).toNat).map (fun i => a + i)
 
 lemma flatMap_single {α β : Type*} (f : α → β) (l : List α) :
     l.flatMap (fun a => [f a]) = l.map f := by
@@ -414,7 +426,8 @@ lemma finMatch_unique_left (w : List Sym) :
       · simp only [List.mem_singleton, Prod.mk.injEq] at h1 h2
         omega
 
-theorem isMatch_unique_left (X : Seq) {m m' n : ℤ} (h : IsMatch X m n) (h' : IsMatch X m' n) :
+/-- **U2, part (c')**: matches are unique from the order side. -/
+theorem _root_.Sheffield.isMatch_unique_left (X : Seq) {m m' n : ℤ} (h : IsMatch X m n) (h' : IsMatch X m' n) :
     m = m' := by
   have h1 := h.1
   have h2 := h'.1
@@ -436,7 +449,9 @@ lemma window_congr {X X' : Seq} {m n : ℤ} (h : ∀ k, m ≤ k → k ≤ n → 
   rw [segment_eq_segN, segment_eq_segN,
     segN_congr X X' m _ (fun i hi => h _ (by omega) (by omega))]
 
-theorem isMatch_congr {X X' : Seq} {m n : ℤ} (h : ∀ k, m ≤ k → k ≤ n → X k = X' k) :
+/-- **U2, part (b)** (l.249): the match relation on `[m,n]` does not depend on `X(k)` for `k < m`
+or `k > n`. -/
+theorem _root_.Sheffield.isMatch_congr {X X' : Seq} {m n : ℤ} (h : ∀ k, m ≤ k → k ≤ n → X k = X' k) :
     IsMatch X m n ↔ IsMatch X' m n := by
   have key : ∀ {X X' : Seq}, (∀ k, m ≤ k → k ≤ n → X k = X' k) →
       IsMatch X m n → IsMatch X' m n := by
@@ -498,7 +513,10 @@ lemma segIdx_filter_map (a b : ℤ) (p : ℤ → Bool) (h : ℤ → Sym) :
   rfl
 
 open scoped Classical in
-theorem window_toWord_eq_unmatched (X : Seq) (a b : ℤ) :
+/-- **P3** (`p.finiteunmatched`, l.290). `X(a,b)` consists of the orders `X(k)`, `k ∈ [a,b]`,
+with `φ(k) ∉ [a,b]`, followed by the burgers `X(k)`, `k ∈ [a,b]`, with `φ(k) ∉ [a,b]`. Each
+group is listed in order of appearance. -/
+theorem _root_.Sheffield.window_toWord_eq_unmatched (X : Seq) (a b : ℤ) :
     (window X a b).toWord =
       ((segIdx a b).filter fun k =>
           !(X k).isBurger && decide (¬ ∃ l, a ≤ l ∧ l ≤ b ∧ Matched X k l)).map X ++
@@ -698,7 +716,9 @@ lemma Y_finMatched (X : Seq) (a b : ℤ) (i : ℕ) :
   rw [h']
 
 open scoped Classical in
-theorem reduce_segment_Y (X : Seq) (a b : ℤ) :
+/-- **D1, part (e)** (l.318): `Y(a,b)` is `X(a,b)` with each `F` replaced by the corresponding
+`c` or `h`. This is stated using the unmatched-symbol description of P3. -/
+theorem _root_.Sheffield.reduce_segment_Y (X : Seq) (a b : ℤ) :
     (reduce (segment (Y X) a b)).toWord =
       ((segIdx a b).filter fun k =>
           !(X k).isBurger && decide (¬ ∃ l, a ≤ l ∧ l ≤ b ∧ Matched X k l)).map (Y X) ++
@@ -734,7 +754,10 @@ theorem reduce_segment_Y (X : Seq) (a b : ℤ) :
 
 /-! ## V1 -/
 
-theorem first_burger_word (x : Sym) (v : List Sym) (hv : (reduce v).burgers = [])
+/-- **V1, list form** (e.diswordlength, l.381). Suppose `v` reduces to a word with no burger,
+and `x :: v` reduces to a word with a burger. Then `x` is a burger `b`, and the reduced word is
+`k` orders of the opposite type followed by `b`. -/
+theorem _root_.Sheffield.first_burger_word (x : Sym) (v : List Sym) (hv : (reduce v).burgers = [])
     (hx : (reduce (x :: v)).burgers ≠ []) :
     ∃ (b : Burger) (k : ℕ), x = .burger b ∧
       reduce (x :: v) = ⟨List.replicate k (.ord b.swap), [b]⟩ := by
@@ -776,7 +799,9 @@ lemma YW (X : Seq) (a b : ℤ) (h : Sym.flex ∉ (window X a b).toWord) :
   simp only [List.mem_append, not_or] at h
   rw [noflex_map X _ h.1, noflex_map X _ h.2]
 
-theorem diswordlength (X : Seq)
+/-- **V1** (e.diswordlength, l.381): `|X(-J,-1)| = |𝒟(-J,-1)| = 2 - 𝒞(-J,-1)` on the event that
+`J` is finite. -/
+theorem _root_.Sheffield.diswordlength (X : Seq)
     (hJ : ∃ j : ℕ, 1 ≤ j ∧ (window X (-(j : ℤ)) (-1)).burgers ≠ []) :
     ((window X (-(Jtime X : ℤ)) (-1)).length : ℤ) = |disSeg X (-(Jtime X : ℤ)) (-1)| ∧
     ((window X (-(Jtime X : ℤ)) (-1)).length : ℤ) = 2 - couSeg X (-(Jtime X : ℤ)) (-1) := by
@@ -929,7 +954,8 @@ lemma segment_succ_natCast (X : Seq) (K : ℕ) : segment X 1 ((K:ℤ) + 1) = seg
   push_cast at this
   exact this
 
-theorem excursion_no_flex (X : Seq) (hK : ∃ k : ℕ, cntW (segment X 1 (k + 1)) < 0) :
+/-- **U4(a)** (l.465): `E` contains no `F`. This is deterministic on the event `K < ∞`. -/
+theorem _root_.Sheffield.excursion_no_flex (X : Seq) (hK : ∃ k : ℕ, cntW (segment X 1 (k + 1)) < 0) :
     Sym.flex ∉ (excursion X).toWord := by
   intro h
   unfold excursion window at h
@@ -998,7 +1024,8 @@ lemma ae_not_order (p : unitInterval) (hp : (p:ℝ) = 1) :
 
 lemma cnt_ge (x : Sym) : -1 ≤ x.cnt := by cases x <;> simp [Sym.cnt]
 
-theorem excursion_empty_of_p_one (p : unitInterval) (hp : (p : ℝ) = 1) :
+/-- **U4(b)** (l.467): if `p = 1` then `E = ∅` a.s. -/
+theorem _root_.Sheffield.excursion_empty_of_p_one (p : unitInterval) (hp : (p : ℝ) = 1) :
     ∀ᵐ X ∂(mu p), excursion X = Reduced.empty := by
   filter_upwards [ae_not_order p hp] with X hX
   by_cases hK : ∃ k : ℕ, cntW (segment X 1 (k + 1)) < 0
@@ -1170,7 +1197,10 @@ lemma burgers_nil_of (bs : List Burger) (h1 : (bs.map fun b => Sym.hVal (.burger
       rw [h2] at this
       simp [Sym.cVal] at this
 
-theorem reduce_eq_empty_iff_quadrant (w : List Sym) (hw : Sym.flex ∉ w) :
+/-- **U10a** (l.810-812). For a word `W` in `{C, H, c, h}`, `W̄ = ∅` iff the associated lattice walk
+(`H`/`h` move the first coordinate, `C`/`c` the second) is an excursion in `ℤ²_{≥0}` from `0` to
+`0`. -/
+theorem _root_.Sheffield.reduce_eq_empty_iff_quadrant (w : List Sym) (hw : Sym.flex ∉ w) :
     reduce w = Reduced.empty ↔
       (∀ k ≤ w.length, 0 ≤ ((w.take k).map Sym.hVal).sum ∧ 0 ≤ ((w.take k).map Sym.cVal).sum) ∧
         (w.map Sym.hVal).sum = 0 ∧ (w.map Sym.cVal).sum = 0 := by
@@ -1289,7 +1319,9 @@ lemma dyck_iff (s : Sym → Option DyckStep) (val : Sym → ℤ)
       rw [hse] at this
       omega
 
-theorem reduce_eq_empty_iff_dyck (w : List Sym) (hw : Sym.flex ∉ w) :
+/-- **U10a** (l.810-812). For a word `W` in `{C, H, c, h}`, `W̄ = ∅` iff its `{H, h}` projection and
+its `{C, c}` projection are both Dyck words. -/
+theorem _root_.Sheffield.reduce_eq_empty_iff_dyck (w : List Sym) (hw : Sym.flex ∉ w) :
     reduce w = Reduced.empty ↔
       (∃ d : DyckWord, d.toList = w.filterMap Sym.hStep) ∧
         ∃ d : DyckWord, d.toList = w.filterMap Sym.cStep := by

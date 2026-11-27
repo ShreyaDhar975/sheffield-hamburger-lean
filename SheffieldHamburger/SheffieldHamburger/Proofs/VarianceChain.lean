@@ -5,7 +5,7 @@ import SheffieldHamburger.Proofs.Words
 # Section 3.1, continued: V5 and V6
 
 Proofs of `integral_disc_mul_disSeg_J`, `tendsto_integral_disc_mul_disSeg` (V5) and
-`var_of_tailD`, `p12`, `chivalue` (V6) from `Statements.lean` (l.391-406).
+`var_of_tailD`, `p12`, `chivalue` (V6) (l.391-406).
 
 ## The argument on paper
 
@@ -399,7 +399,7 @@ namespace Sheffield.Proved
 open Sheffield Sheffield.Proved.VC
 
 /-- **V5, part (a)** (e.disexp, l.391): `E[𝒟(0) 𝒟(-J,-1)] = -χp/2`. -/
-theorem integral_disc_mul_disSeg_J (p : unitInterval) :
+theorem _root_.Sheffield.integral_disc_mul_disSeg_J (p : unitInterval) :
     ∫ X, ((Y X 0).disc : ℝ) * (disSeg X (-(Jtime X : ℤ)) (-1) : ℝ) ∂(mu p) =
       -(chi p * p / 2) := by
   classical
@@ -644,7 +644,7 @@ open Sheffield Sheffield.Proved.VC
 
 /-- **V5, part (b)** (e.disbound and e.varwithpast, l.394-396, in the form used at l.401). If
 `E[|𝒟(-n,-1)| 1_{J>n}] → 0`, then `E[𝒟(0) 𝒟(-n,-1)] → -χp/2`. -/
-theorem tendsto_integral_disc_mul_disSeg (p : unitInterval)
+theorem _root_.Sheffield.tendsto_integral_disc_mul_disSeg (p : unitInterval)
     (h : Tendsto (tailD p) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ => ∫ X, ((Y X 0).disc : ℝ) * (disSeg X (-(n : ℤ)) (-1) : ℝ) ∂(mu p))
       atTop (𝓝 (-(chi p * p / 2))) := by
@@ -874,7 +874,7 @@ open Sheffield Sheffield.Proved.VC
 
 /-- **V6, part (a)** (e.varwithpast2, l.405): if `E[|𝒟(-n,-1)| 1_{J>n}] → 0`, then
 `Var[𝒟_n] = n - χpn + o(n)`. -/
-theorem var_of_tailD (p : unitInterval) (h : Tendsto (tailD p) atTop (𝓝 0)) :
+theorem _root_.Sheffield.var_of_tailD (p : unitInterval) (h : Tendsto (tailD p) atTop (𝓝 0)) :
     (fun n : ℕ => varD p n - (n - chi p * p * n)) =o[atTop] (fun n : ℕ => (n : ℝ)) := by
   have hc : Tendsto (cc p) atTop (𝓝 (-(chi p * p / 2))) := tendsto_integral_disc_mul_disSeg p h
   have hu : Tendsto (fun m => cc p m - -(chi p * p / 2)) atTop (𝓝 0) := by
@@ -897,7 +897,7 @@ theorem var_of_tailD (p : unitInterval) (h : Tendsto (tailD p) atTop (𝓝 0)) :
     rw [hf]; simp
 
 /-- **V6, part (b)** (e.p12, l.400): `χ = 2` implies `p ≤ 1/2` and `Var[𝒟_n] = (1-2p)n + o(n)`. -/
-theorem p12 (p : unitInterval) (h : chi p = 2) :
+theorem _root_.Sheffield.p12 (p : unitInterval) (h : chi p = 2) :
     (p : ℝ) ≤ 1 / 2 ∧
       (fun n : ℕ => varD p n - (1 - 2 * p) * n) =o[atTop] (fun n : ℕ => (n : ℝ)) := by
   have hv := var_of_tailD p (tailD_tendsto_of_chi_eq_two p h)
@@ -920,7 +920,7 @@ theorem p12 (p : unitInterval) (h : chi p = 2) :
 
 /-- **V6, part (c)** (e.chivalue, l.406): `Var[𝒟_n] = o(n)` and `E[|𝒟(-n,-1)| 1_{J>n}] → 0`
 together imply `1 - χp = 0`, hence `χ = 1/p` and `p ≥ 1/2`. -/
-theorem chivalue (p : unitInterval)
+theorem _root_.Sheffield.chivalue (p : unitInterval)
     (hvar : (fun n : ℕ => varD p n) =o[atTop] (fun n : ℕ => (n : ℝ)))
     (htail : Tendsto (tailD p) atTop (𝓝 0)) :
     chi p * p = 1 ∧ chi p = 1 / p ∧ 1 / 2 ≤ (p : ℝ) := by

@@ -428,9 +428,6 @@ lemma abs_disSeg_sub_le (X : Seq) (a b : ℤ) :
   rw [reduce_segment_Y, window_toWord_eq_unmatched, ← List.map_append, ← List.map_append]
   exact_mod_cast key _
 
-lemma toWord_swapR' (r : Reduced) : (Var.swapR r).toWord = r.toWord.map Sym.swap :=
-  Var.toWord_swapR r
-
 lemma cntW_map_swap' (l : List Sym) : cntW (l.map Sym.swap) = cntW l := by
   induction l with
   | nil => rfl
@@ -510,7 +507,6 @@ lemma integral_Wk_sq (m : ℕ) : ∫ X, Wk m X ^ 2 ∂(mu p) = m := by
 
 lemma cntW_window_eq_Wk (X : Seq) (m : ℕ) : (cntW (window X 1 m).toWord : ℝ) = Wk m X := by
   simp only [window, cntW_reduce, Wk]
-
 
 /-! ## 4. Moments of the local increment and the error term (T1.5) -/
 
@@ -1147,7 +1143,6 @@ theorem prod_factor_bound {M₂ M₃ : ℝ}
           linarith
       _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
 
-
 lemma integrable_errG_fun' (i : ℤ) (m : ℕ) :
     Integrable (fun X => ‖Aint X (i * m + m) - Aint X (i * m) -
       Gw p (window X (i * m + 1) (i * m + m))‖) (mu p) :=
@@ -1267,7 +1262,7 @@ theorem step_approx {M₁ : ℝ}
   have hpt : ∀ X, |Uf I L ε X - U3 p I L ε m K X| ≤ R X := by
     intro X
     have hA0 : Aint X 0 = 0 := by
-      obtain ⟨h1, h2⟩ := Sheffield.Proved.Cwalk_zero_Dwalk_zero X
+      obtain ⟨h1, h2⟩ := Sheffield.Cwalk_zero_Dwalk_zero X
       simp [Aint, h1, h2]
     have htel : ∀ s, Aint X (j s * m) =
         ∑ i ∈ S, iota (j s) i • (Aint X (i * m + m) - Aint X (i * m)) := by
@@ -1678,7 +1673,6 @@ theorem fixed_h_bound {M₁ M₂ M₃ : ℝ} (hM₁0 : 0 ≤ M₁) (hM₂0 : 0 �
 
 end main2
 
-
 /-! ## 7. Letting `ε → 0`, then the mesh `h → 0` -/
 
 section final
@@ -1849,4 +1843,3 @@ theorem T1_charFun_walk_proved (p : unitInterval) (T : ℝ) (hT : 0 < T)
 
 end Sheffield.Proved.BM
 
-#print axioms Sheffield.Proved.BM.T1_charFun_walk_proved

@@ -1,4 +1,4 @@
-import SheffieldHamburger.Statements2
+import SheffieldHamburger.DefsBlocksMaps
 import SheffieldHamburger.Proofs.AllMatched
 import SheffieldHamburger.Proofs.Words
 import SheffieldHamburger.Proofs.Martingales
@@ -7,8 +7,7 @@ import SheffieldHamburger.Proofs.Martingales
 # U5, U6: i.i.d. blocks at renewal times
 
 Proofs of `record_times_finite_ae`, `Eright_one_eq_excursion`, `excursion_decomposition`,
-`LR_blocks_iid`, `O_blocks_iid`, `B_blocks_iid`, `LH_blocks_iid`, `RH_blocks_iid` from
-`Statements2.lean` (statements copied verbatim).
+`LR_blocks_iid`, `O_blocks_iid`, `B_blocks_iid`, `LH_blocks_iid`, `RH_blocks_iid` (U5, U6).
 
 ## The reusable lemma (`Blk.iid_blocks`)
 
@@ -57,7 +56,6 @@ def sh (n : ℕ) (ω : ℕ → E) : ℕ → E := fun k => ω (n + k)
 @[simp] lemma pre_length (n : ℕ) (ω : ℕ → E) : (pre n ω).length = n := by simp [pre]
 
 lemma pre_zero (ω : ℕ → E) : pre 0 ω = [] := rfl
-
 lemma sh_zero (ω : ℕ → E) : sh 0 ω = ω := by funext k; simp [sh]
 
 lemma sh_sh (a b : ℕ) (ω : ℕ → E) : sh b (sh a ω) = sh (a + b) ω := by
@@ -321,11 +319,6 @@ lemma ms_blk_all (n : ℕ) (s : ℕ → Set (List E)) :
   have : {ω | ∀ i < n, blk P i ω ∈ s i} = ⋂ i ∈ Finset.range n, {ω | blk P i ω ∈ s i} := by
     ext; simp
   rw [this]; exact Finset.measurableSet_biInter _ fun i _ => ms_blk i _
-
-lemma ms_allD : MeasurableSet {ω : ℕ → E | AllD P ω} := by
-  have : {ω : ℕ → E | AllD P ω} = ⋂ k, {ω | sh (start P k ω) ω ∈ Dset P} := by
-    ext; simp [AllD]
-  rw [this]; exact MeasurableSet.iInter fun k => ms_sh_start k ms_D
 
 /-! ## The product measure -/
 
@@ -641,8 +634,6 @@ lemma dn_record_iff (f : ℕ → ℤ) (h0 : f 0 = 0)
 
 /-- Records: first time the count reaches `c`. -/
 def Pc (c : ℤ) (w : List Sym) : Prop := cntW w = c
-
-lemma Pc_pre (c : ℤ) (ω : ℕ → Sym) (n : ℕ) : Pc c (pre n ω) ↔ Wf ω n = c := Iff.rfl
 
 lemma start_hit (c : ℤ) (hc : c = 1 ∨ c = -1) : ∀ (k : ℕ) (ω : ℕ → Sym), AllD (Pc c) ω →
     Wf ω (start (Pc c) k ω) = k * c ∧ ∀ n < start (Pc c) k ω, Wf ω n ≠ k * c := by
@@ -1018,7 +1009,8 @@ open Blk
 
 /-! ## U5 (a), (b) -/
 
-theorem record_times_finite_ae (p : unitInterval) (m : ℕ) :
+/-- **U5, part (a)**: all record minima exist `μ`-a.s. (the walk `𝒞` is a simple random walk). -/
+theorem _root_.Sheffield.record_times_finite_ae (p : unitInterval) (m : ℕ) :
     ∀ᵐ X ∂(mu p), (∃ j : ℕ, 1 ≤ j ∧ cntW (segment X 1 j) = -((m + 1 : ℕ) : ℤ)) ∧
       ∃ j : ℕ, cntW (segment X (-(j : ℤ)) 0) = ((m + 1 : ℕ) : ℤ) := by
   filter_upwards [AM.fwd_unbdd p, AM.bwd_unbdd p] with X hf hb
@@ -1047,7 +1039,8 @@ theorem record_times_finite_ae (p : unitInterval) (m : ℕ) :
     · rw [Wf_zero] at hi; omega
     · exact ⟨i, by rw [cnt_segL0]; exact hi⟩
 
-theorem Eright_one_eq_excursion (X : Seq)
+/-- **U5, part (b)**: `E_1` is the excursion word `E` of l.463. -/
+theorem _root_.Sheffield.Eright_one_eq_excursion (X : Seq)
     (h : ∃ j : ℕ, 1 ≤ j ∧ cntW (segment X 1 j) = -1) : Eright X 1 = excursion X := by
   set S := {j : ℕ | 1 ≤ j ∧ cntW (segment X 1 j) = -1} with hS
   have hmem : sInf S ∈ S := Nat.sInf_mem h
@@ -1091,7 +1084,9 @@ lemma hD_R (p : unitInterval) : ∀ᵐ X ∂(mu p), ZR X ∈ Dset (Pc (-1)) := b
   obtain ⟨j, -, hj⟩ := hX.1
   exact ⟨j, by show Wf _ _ = _; rw [Wf, ← seg_ZR, hj]; simp⟩
 
-theorem LR_blocks_iid (p : unitInterval) :
+/-- **U6, part (b)** (l.505-506): the blocks `X(-L_m, -L_{m-1}-1)` are i.i.d., and so are the blocks
+`X(R_{m-1}+1, R_m)`. -/
+theorem _root_.Sheffield.LR_blocks_iid (p : unitInterval) :
     (iIndepFun (fun m X => leftBlock Ltime X m) (mu p) ∧
         ∀ m, IdentDistrib (fun X => leftBlock Ltime X m) (fun X => leftBlock Ltime X 0)
           (mu p) (mu p)) ∧
@@ -1108,7 +1103,9 @@ theorem LR_blocks_iid (p : unitInterval) :
   · filter_upwards [hallR] with X hX
     exact rightBlock_eq Rtime _ X (fun m => Rtime_eq X hX m) m
 
-theorem O_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, Opred X j) :
+/-- **U6, part (c)** (l.502). If `O_1 < ∞` a.s., then a.s. there are infinitely many `O_m`, the
+words `X(-O_m, -O_{m-1}-1)` are i.i.d., and each has an empty order stack. -/
+theorem _root_.Sheffield.O_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, Opred X j) :
     (∀ᵐ X ∂(mu p), {j | Opred X j}.Infinite) ∧
       iIndepFun (fun m X => leftBlock Otime X m) (mu p) ∧
       (∀ m, IdentDistrib (fun X => leftBlock Otime X m) (fun X => leftBlock Otime X 0)
@@ -1138,7 +1135,9 @@ theorem O_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, Opred X 
     rw [leftBlock_eq Otime predO X (key X hX).2 m]
     exact (blk_P hX m).2
 
-theorem B_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, Bpred X j) :
+/-- **U6, part (d)** (l.503). If `B_1 < ∞` a.s., then a.s. there are infinitely many `B_m`, the
+words `X(B_{m-1}+1, B_m)` are i.i.d., and each has an empty burger stack. -/
+theorem _root_.Sheffield.B_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, Bpred X j) :
     (∀ᵐ X ∂(mu p), {j | Bpred X j}.Infinite) ∧
       iIndepFun (fun m X => rightBlock Btime X m) (mu p) ∧
       (∀ m, IdentDistrib (fun X => rightBlock Btime X m) (fun X => rightBlock Btime X 0)
@@ -1168,7 +1167,14 @@ theorem B_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, Bpred X 
     rw [rightBlock_eq Btime predB X (key X hX).2 m]
     exact (blk_P hX m).2
 
-theorem LH_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, LHpred X j) :
+/-- **U6, part (e)** (l.507, and l.537). If `L^H_1 < ∞` a.s., then a.s. there are infinitely many
+`L^H_m`, the words `X(-L^H_m, -L^H_{m-1}-1)` are i.i.d., each `L^H_m` is some `L_{j'}` (so each
+block is a concatenation of blocks `X(-L_{j'}, -L_{j'-1}-1)`), and each block has no orders of
+type `h` or `F` (l.537).
+
+FAITHFULNESS NOTE: the paper does not say that the i.i.d. claim is conditional on `L^H_1 < ∞`. It
+is meaningless otherwise, and the paper makes the same proviso for `O_m` and `B_m`. -/
+theorem _root_.Sheffield.LH_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, LHpred X j) :
     (∀ᵐ X ∂(mu p), {j | LHpred X j}.Infinite) ∧
       iIndepFun (fun m X => leftBlock LHtime X m) (mu p) ∧
       (∀ m, IdentDistrib (fun X => leftBlock LHtime X m) (fun X => leftBlock LHtime X 0)
@@ -1211,7 +1217,14 @@ theorem LH_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, LHpred 
       · exact absurd ho hb.1
       · exact absurd ho hnf
 
-theorem RH_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, RHpred X j) :
+/-- **U6, part (f)** (l.508). If `R^H_1 < ∞` a.s., then a.s. there are infinitely many `R^H_m`, the
+words `X(R^H_{m-1}+1, R^H_m)` are i.i.d., each `R^H_m` is some `R_{j'}`, and each block has no
+burgers of type `H`.
+
+FAITHFULNESS NOTE: as in `LH_blocks_iid`, the claim is made conditional on `R^H_1 < ∞`. The last
+conjunct is the right-hand analogue of l.537, which the paper only invokes as "essentially the
+same" (l.546). -/
+theorem _root_.Sheffield.RH_blocks_iid (p : unitInterval) (h : ∀ᵐ X ∂(mu p), ∃ j, RHpred X j) :
     (∀ᵐ X ∂(mu p), {j | RHpred X j}.Infinite) ∧
       iIndepFun (fun m X => rightBlock RHtime X m) (mu p) ∧
       (∀ m, IdentDistrib (fun X => rightBlock RHtime X m) (fun X => rightBlock RHtime X 0)
@@ -1646,7 +1659,13 @@ lemma law_L (p : unitInterval) (hDL : mm (symLaw p) (Dset (Pc 1))ᶜ = 0)
 
 end Blk
 
-theorem excursion_decomposition (p : unitInterval) :
+/-- **U5, part (c)** (l.474). The pairs `(V_i, E_i)`, `i ≠ 0`, are independent. Within each pair,
+`V_i` and `E_i` are independent. `V_i` is uniform on `{C,H}` for `i < 0`, and has law
+`((1-p)/2, (1-p)/2, p)` on `{h, c, F}` for `i > 0`. Every `E_i` has the law of `E`.
+Together these say: all `V_i` and `E_i` are mutually independent, the `E_i` are i.i.d. with the
+law of `E` (in particular `E_1` and `E_{-1}` have the same law), and the `V_i` have the stated
+laws. -/
+theorem _root_.Sheffield.excursion_decomposition (p : unitInterval) :
     iIndepFun (fun (i : ℕ ⊕ ℕ) (X : Seq) => recordPair X i) (mu p) ∧
       (∀ m : ℕ, (mu p).map (fun X => recordPair X (.inl m)) =
         burgerUnifLaw.prod ((mu p).map excursion)) ∧
@@ -1749,8 +1768,6 @@ namespace Blk
 def PJ (w : List Sym) : Prop := (reduce w.reverse).burgers ≠ []
 
 lemma PJ_nil : ¬ PJ [] := fun h => h rfl
-
-lemma isBurger_toSym (o : Demand) : o.toSym.isBurger = false := by cases o <;> rfl
 
 lemma cnt_toWord (r : Reduced) : cntW r.toWord = (r.burgers.length : ℤ) - r.orders.length := by
   simp only [cntW, Reduced.toWord, List.map_append, List.map_map, List.sum_append,
@@ -1992,8 +2009,6 @@ lemma chiE_eq (p : unitInterval) : chiE p = ∫⁻ X, (LJ X : ℝ≥0∞) ∂(mu
         rw [hm1, map_ZL]
     _ = ∫⁻ X, (LJ X : ℝ≥0∞) ∂(mu p) := lintegral_map hg measurable_ZL
 
-lemma measurable_LJ : Measurable LJ := meas_ZL_blk0 PJ (fun w => (reduce w.reverse).length)
-
 lemma measurable_Zc (k : ℕ) : Measurable (Zc k) := meas_ZL_blk PJ k cntW
 
 lemma LJ_integrable (p : unitInterval) : Integrable (fun X => (LJ X : ℝ)) (mu p) := by
@@ -2178,7 +2193,9 @@ lemma measurable_Ex {β : Type*} [MeasurableSpace β] (g : Reduced → β) :
 
 end Blk
 
-theorem expEfinite (p : unitInterval) (h : chi p < 2) :
+/-- **L5** (`l.expEfinite`, l.486): if `χ < 2` then `E|E| < ∞`, and each of `C, H, c, h` has
+expected count `E|E|/4` in `E`. -/
+theorem _root_.Sheffield.expEfinite (p : unitInterval) (h : chi p < 2) :
     ∫⁻ X, ((excursion X).length : ℝ≥0∞) ∂(mu p) < ∞ ∧
       ∀ s ∈ ({.burger .C, .burger .H, .order .C, .order .H} : Finset Sym),
         ∫⁻ X, (((excursion X).toWord.count s : ℕ) : ℝ≥0∞) ∂(mu p) =

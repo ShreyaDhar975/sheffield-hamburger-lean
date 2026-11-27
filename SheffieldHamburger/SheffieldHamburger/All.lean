@@ -1,6 +1,5 @@
 import SheffieldHamburger.Defs
-import SheffieldHamburger.Statements
-import SheffieldHamburger.Statements2
+import SheffieldHamburger.DefsBlocksMaps
 import SheffieldHamburger.Proofs.Reduction
 import SheffieldHamburger.Proofs.Martingales
 import SheffieldHamburger.Proofs.Stacks
@@ -25,7 +24,7 @@ import SheffieldHamburger.Proofs.Fractions2
 import SheffieldHamburger.Proofs.FinalT1
 import SheffieldHamburger.Proofs.Generalization
 import SheffieldHamburger.Proofs.Bottleneck
-import SheffieldHamburger.Statements3
+import SheffieldHamburger.DefsRemarks
 import SheffieldHamburger.Conjectures
 import SheffieldHamburger.Proofs.MapsInvariance
 import SheffieldHamburger.Proofs.Remarks
