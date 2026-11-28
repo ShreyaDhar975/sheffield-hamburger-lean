@@ -8,9 +8,13 @@ its negation, so that the corrections listed in `NOT_FORMALIZED.md` ("Correction
 are themselves machine-checked.
 
 1. L6, "(4)/(5) ⇒ (1)": `#burgers X(-O₁,0) ≥ #burgers E₋₁` is false.
-2. l.754: "infinitely divisible, finite variance, mean zero ⇒ Gaussian" is false (centred Poisson).
+2. l.754, *without* the paper's qualifier: "infinitely divisible, finite variance, mean zero ⇒
+   Gaussian" is false (centred Poisson). The paper says "infinitely divisible *with the appropriate
+   exponent*", i.e. with the `√n` scaling (a 2-stability condition), and that claim is true. So this
+   shows only that the qualifier is essential; it is not an error in the paper.
 3. U12: the paper's row `#comp(T) = 1 + #(F matched to C)` fails for the one-edge map.
-4. L12: `P(sup |X(1,i)| > a√n) ≤ C₁ e^{-C₂ n}` for all `a > 0`, `n ≥ 1` is false.
+4. L12: `P(sup |X(1,i)| > a√n) ≤ C₁ e^{-C₂ n}` for all `a > 0`, `n ≥ 1` is false. This is a typo
+   in the statement: the paper's proof gives `C₁ e^{-C₂ a}`, which is what `Sheffield.wordlength` proves.
 5. L12a constants: skipped (see the report).
 -/
 
@@ -157,7 +161,8 @@ theorem not_U12TableLiteral : ¬ U12TableLiteral := by
 /-! ## (4) L12: the exponent `e^{-C₂ n}` -/
 
 /-- Paper's L12 as printed (l.687): `P(sup_{i ≤ n} |X(1,i)| > a√n) ≤ C₁ e^{-C₂ n}` for all
-`a > 0` and `n ≥ 1`. -/
+`a > 0` and `n ≥ 1`. This is a typo for `C₁ e^{-C₂ a}` (the paper's proof gives that bound, and
+it is the one proved in `Sheffield.wordlength`). -/
 def L12Literal (p : unitInterval) : Prop :=
   ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ a : ℝ, 0 < a → ∀ n : ℕ, 1 ≤ n →
     mu p {X | ∃ i ∈ Finset.Icc 1 n, a * Real.sqrt n < ((window X 1 i).length : ℝ)} ≤
@@ -208,8 +213,14 @@ def IsInfDivisible (μ : Measure ℝ) : Prop :=
   ∀ n : ℕ, 0 < n → ∃ ν : Measure ℝ, IsProbabilityMeasure ν ∧
     (fun m : Measure ℝ => ν.conv m)^[n] (Measure.dirac 0) = μ
 
-/-- Paper l.754: a (limit) law which is infinitely divisible, with finite variance and mean zero
-is a centred Gaussian. (In `ℝ`; the paper uses `ℝ²`.) -/
+/-- Paper l.754 **with the qualifier dropped**: a (limit) law which is infinitely divisible, with
+finite variance and mean zero is a centred Gaussian. (In `ℝ`; the paper uses `ℝ²`.)
+
+FAITHFULNESS NOTE: this is *weaker* than what the paper says. The paper's sentence is "infinitely
+divisible with the appropriate exponent and mean zero, hence a centered Gaussian", where "the
+appropriate exponent" refers to the `√n` scaling (the law of `A_t` is the sum of `k` i.i.d. copies
+of the law of `A_{t/k}` rescaled by `√k`, a 2-stability condition), and that claim is true.
+`not_GaussianClaim` shows only that the qualifier is necessary. -/
 def GaussianClaim : Prop :=
   ∀ μ : Measure ℝ, IsProbabilityMeasure μ → IsInfDivisible μ → MemLp id 2 μ →
     ∫ x, x ∂μ = 0 → ∃ v : ℝ≥0, μ = gaussianReal 0 v

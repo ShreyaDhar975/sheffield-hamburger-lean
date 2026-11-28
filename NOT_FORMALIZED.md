@@ -11,11 +11,12 @@ Project: `SheffieldHamburger/` (Lean 4.36, Mathlib v4.36.0). Single entry point:
 * The main theorem is `Sheffield.brownianlimit` (T1) in `Proofs/FinalT1.lean`.
 * T1 and R1 are also proved in the paper's own global form (convergence in law in C(R, R^2), respectively C([0,∞), R^2), with the compact-open topology = uniform convergence on compacts): `Proofs/GlobalT1.lean` (`brownianlimitGlobal`), `Proofs/GlobalR1.lean` (`generalizationGlobal`), together with the equivalence with the fixed-interval versions.
 * `Proofs/MapsInvariance.lean`: the generalized Mullin/Bernardi bijection is stated and proved literally as a bijection on isomorphism classes of rooted planar maps (`encodeClass_bijective`).
-* `Proofs/PaperErrors.lean`: four of the paper's literal claims are proved false (see below).
+* `Proofs/PaperErrors.lean`: four literal claims are proved false (see below). Two are genuine errors in the paper (L6, U12 table), one is a typo (L12), and one refutes the l.754 sentence only after dropping its qualifier "with the appropriate exponent" (so it is not an error in the paper).
 
 ### How it was verified (independently of the agents that wrote the proofs)
 * every proof file compiled by me, `#print axioms` on every theorem;
-* the types of the 133 theorems were dumped before the restructuring (from the reviewed `sorry` statements) and after it (from the proved theorems): identical (`types_before.txt`, `types_after.txt`, written by `tools/verify.lean`, which also checks the axioms);
+* the types of the 133 theorems were dumped before the restructuring (from the reviewed `sorry` statements) and after it (from the proved theorems): identical (`SheffieldHamburger/types_before.txt`, `SheffieldHamburger/types_after.txt`, written by `tools/verify.lean`, which also checks the axioms). Caveat: the pretty-printed types omit explicit measurable-space arguments (e.g. `wald` prints `MeasurableSet {ω | T ω ≤ n}` for the source's `MeasurableSet[ltFiltration Z hZ n] …`), so read statements in the Lean source;
+* the further headline theorems `encodeClass_bijective`, `brownianlimitGlobal`, `generalizationGlobal` (and their `_restrict`/`_iff_restrict` companions) are not among the 133 but are axiom-checked by `tools/verify.lean` too (list: `tools/extra_theorem_names.txt`, types: `SheffieldHamburger/types_extra.txt`);
 * the single module `All.lean` compiles;
 * three independent fidelity reviews (reviewers saw only the paper and the Lean text): `review_statements1.md` (62 statements: 51 faithful, 11 faithful with documented deviation, 0 suspect), `review_statements2.md` (44: 26 / 18 / 0), `review_statements3.md` (27 + invariance + conjecture definitions: the suspect items were fixed afterwards: a note on `numLoops_eq_components`, reformulated `branchedPolymerTransition`, `quadrangulationsToBrownianMap`, `returnProbabilityPowerLaw`, notes on the interface structures).
 
@@ -31,11 +32,16 @@ Project: `SheffieldHamburger/` (Lean 4.36, Mathlib v4.36.0). Single entry point:
 * φ, Y, J, K are total functions with junk values on a μ-null set. U14 is stated along even n (the event is empty for odd n).
 
 ## Corrections to the paper (each marked `FAITHFULNESS NOTE` in the Lean files)
-Machine-checked as false in `Proofs/PaperErrors.lean` (standard axioms only):
+Machine-checked as false in `Proofs/PaperErrors.lean` (standard axioms only). Genuine errors in the paper:
 * `not_L6BurgerClaim`: the L6 step "#burgers E_{-1} ≤ #burgers X(-O_1,0)" (counterexample X(-3..0) = H c C c, X = H elsewhere; the simpler X(-1)X(0) = Cc does not work).
-* `not_GaussianClaim`: "infinitely divisible, mean zero, finite variance ⇒ Gaussian" (l.754); counterexample: centred Poisson(1).
 * `not_U12TableLiteral`: the paper's component-count rows of the statistics table (one-edge map, T = ∅; the corrected rows are what `encodes_statistics` proves; the literal ones fail in 4292 of 6048 cases at 4 edges, per a reviewer's brute force).
-* `not_L12Literal`: L12 with e^{-C_2 n} for all a (false for every p; the e^{-C_2 a} bound is the one proved).
+
+Typo:
+* `not_L12Literal`: L12 as printed, with e^{-C_2 n} for all a (false for every p). The paper's proof gives e^{-C_2 a}, which is the bound proved (`wordlength`).
+
+Not an error in the paper:
+* `not_GaussianClaim`: "infinitely divisible, mean zero, finite variance ⇒ Gaussian" is false (centred Poisson(1)). But the paper (l.754) says "infinitely divisible *with the appropriate exponent*", i.e. with the √n scaling (a 2-stability condition), and that claim is true. This only shows the qualifier is essential.
+
 Other corrections, not separately machine-checked as falsifications:
 * L4: condition on Z_1..Z_n (not Z_k); (1-δ)^{k-1}; β = (b+c)/c; independence, identical distribution and 0 < C are unnecessary.
 * l.506: R_0 = 0 (not -1); l.507-508: index j should be m.

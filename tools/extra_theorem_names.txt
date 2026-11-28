@@ -1,0 +1,10 @@
+# Further headline theorems (fully qualified names) that are not among the 133 statements of
+# theorem_names.txt but are advertised in README.md / NOT_FORMALIZED.md. tools/verify.lean checks
+# their axioms and writes their types to types_extra.txt.
+Sheffield.Proved.encodeClass_bijective SheffieldHamburger/Proofs/MapsInvariance.lean:233
+Sheffield.Proved.brownianlimitGlobal SheffieldHamburger/Proofs/GlobalT1.lean:345
+Sheffield.Proved.brownianlimitGlobal_restrict SheffieldHamburger/Proofs/GlobalT1.lean:372
+Sheffield.Proved.brownianlimitGlobal_iff_restrict SheffieldHamburger/Proofs/GlobalT1.lean:384
+Sheffield.Proved.generalizationGlobal SheffieldHamburger/Proofs/GlobalR1.lean:366
+Sheffield.Proved.generalizationGlobal_restrict SheffieldHamburger/Proofs/GlobalR1.lean:386
+Sheffield.Proved.generalizationGlobal_iff_restrict SheffieldHamburger/Proofs/GlobalR1.lean:401

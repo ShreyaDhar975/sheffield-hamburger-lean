@@ -8,7 +8,7 @@
   * `Proofs/*.lean`: each of the 133 theorems appears exactly once, with its docstring, `FAITHFULNESS NOTE`s and proof, under its final name `Sheffield.X` (declared as `theorem _root_.Sheffield.X` inside the helper namespace). Helper lemmas live in `Sheffield.Proved.*`. Main theorem: `Sheffield.brownianlimit` in `Proofs/FinalT1.lean`.
   * `Conjectures.lean`: conjectures, open problems and cited background results of the paper, as `def … : Prop` (definitions of statements, not theorems; nothing is assumed or proved about them).
   * `All.lean`: imports everything (single entry point; `SheffieldHamburger.lean` imports it).
-* `tools/theorem_names.txt`: the 133 theorems with the file and line where each is stated and proved. `tools/verify.lean`: prints their types to `types_after.txt` and checks their axioms.
+* `tools/theorem_names.txt`: the 133 theorems with the file and line where each is stated and proved. `tools/verify.lean`: prints their types to `SheffieldHamburger/types_after.txt` and checks their axioms; it also checks the further headline theorems listed in `tools/extra_theorem_names.txt` (bijection on isomorphism classes, global T1 and R1), types in `types_extra.txt`. `types_before.txt` holds the types dumped from the reviewed statements before the final restructuring (identical to `types_after.txt`).
 * `blueprint.md`, `hard_plans.md`, `survey.md`: planning documents (theorem dependency graph, repaired proof plans, Mathlib survey).
 * `source/hamburger.tex`: the paper's LaTeX source. `PROGRESS_LOG.md`: history of the run.
 
