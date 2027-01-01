@@ -1,5 +1,7 @@
 # Lean formalization of Sheffield, "Quantum gravity and inventory accumulation" (arXiv 1108.2241v2)
 
+By **Shreya Dhar** (University of Chicago), with Claude (Anthropic's AI model). Every proof is checked by Lean.
+
 133 theorems stated in Lean 4 and proved, including the main theorem (Brownian scaling limit, T1) and the planar-map bijections (for combinatorial maps). There is no `sorry`, `admit`, `axiom` or `native_decide` anywhere in the Lean code; every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`.
 
 * `NOT_FORMALIZED.md`: final status, what is not covered, corrections to the paper. READ FIRST.
